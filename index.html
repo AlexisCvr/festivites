@@ -162,6 +162,8 @@
   .e-date b { font: 700 36px/1 var(--titre); letter-spacing: -.03em; color: var(--lien); margin: 2px 0; }
   .evt.passee .e-date b { color: var(--ardoise); }
   .evt.passee { padding: 12px 0; }
+  .e-cr { min-height: 44px; margin-top: 6px; font-size: 15px; color: var(--lien); }
+  #titre-terminees { scroll-margin-top: 76px; }
   .e-corps { min-width: 0; display: flex; flex-direction: column; gap: 4px; }
   .e-corps h3 { font-size: 20px; }
   .e-infos { font-size: 15px; }
@@ -443,6 +445,7 @@
       <div id="ac-prochain"><p class="vide">Chargement…</p></div>
       <nav class="tuiles" aria-label="Navigation">
         <button type="button" class="tuile-ac" data-vue="vue-calendrier"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><b>Calendrier</b><span data-attend="calendrier" hidden></span></button>
+        <button type="button" class="tuile-ac" id="onglet-cr" hidden><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a1 1 0 0 1 1-1h5l2 2h9a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z"/><path d="M12 17v-5M9.5 14l2.5-2.5 2.5 2.5"/></svg><b>Comptes rendus</b></button>
         <button type="button" class="tuile-ac" data-vue="vue-sondages"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1M8.5 10l1.5 1.5L13 8.5M8.5 16l1.5 1.5L13 14.5M15 10h1.5M15 16h1.5"/></svg><b>Sondages</b><span data-attend="sondages" hidden></span></button>
         <button type="button" class="tuile-ac" data-vue="vue-factures" id="onglet-factures"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 2h12v20l-3-2-3 2-3-2-3 2z"/><path d="M9 7h6M9 11h6M9 15h4"/></svg><b>Factures</b><span data-attend="factures" hidden></span></button>
         <button type="button" class="tuile-ac" data-vue="vue-sponsors"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1.1L12 21l7.8-7.5 1-1.1a5.5 5.5 0 0 0 0-7.8z"/></svg><b>Sponsors</b><span data-attend="sponsors" hidden></span></button>
@@ -1308,6 +1311,7 @@
     $('btn-ajouter').hidden = true;
     $('onglet-tresorerie').hidden = !s.voitChiffres;
     $('onglet-membres').hidden = !['Président', 'Vice-président'].includes(s.role);
+    $('onglet-cr').hidden = !deposeCR(); $('titre-terminees').open = deposeCR();   // la secrétaire dépose sur les réunions passées
     $('onglet-recus').hidden = !['Secrétaire', 'Vice-secrétaire', 'Président', 'Vice-président', 'Trésorier'].includes(s.role);
     $('onglet-facturier').hidden = !['Trésorier', 'Vice-trésorier', 'Président', 'Vice-président'].includes(s.role);
     $('t-recette').hidden = s.role !== 'Trésorier';
@@ -1537,6 +1541,11 @@
         corps.appendChild(rep);
       }
     }
+    if (passee && r.estReunion) {
+      const b = ajouter(corps, 'button', 'secondaire e-cr', deposeCR() ? 'Déposer ou voir le compte rendu' : 'Voir le compte rendu'); b.type = 'button';
+      b.setAttribute('aria-label', b.textContent + ' : ' + r.titre + ', ' + r.jour);
+      b.addEventListener('click', (e) => { e.stopPropagation(); ouvrirEvenement(r, true); });
+    }
     c.append(date, corps);
     c.setAttribute('aria-label', r.titre + ', ' + r.jour + ' à ' + r.heure + (r.lieu ? ', ' + r.lieu : '') +
       (passee ? ', terminé' : ', ' + (r.maReponse || 'pas encore répondu') + ', ' + r.nbPresents + ' présents' +
@@ -1560,6 +1569,11 @@
   }
 
   // ---------- Page d'un évènement ----------
+  const deposeCR = () => !!session && ['Secrétaire', 'Vice-secrétaire'].includes(session.role);
+  $('onglet-cr').addEventListener('click', () => {
+    montrer('vue-calendrier'); $('titre-terminees').open = true; chargerCalendrier();
+    ($('titre-terminees').hidden ? $('vue-calendrier') : $('titre-terminees')).scrollIntoView({ block: 'start' });
+  });
   let evt = null, evtDetail = null, evtCROuvert = false, evtOrigine = 'vue-calendrier';
   let detailsCache = {};   // détail de chaque évènement déjà vu ou préchargé
 
@@ -1584,8 +1598,8 @@
     sauverMemo();
   }
 
-  function ouvrirEvenement(r) {
-    evt = r; evtDetail = detailsCache[r.id] || null; evtCROuvert = false;
+  function ouvrirEvenement(r, avecCR) {
+    evt = r; evtDetail = detailsCache[r.id] || null; evtCROuvert = !!avecCR;
     evtOrigine = vueCourante === 'vue-accueil' ? 'vue-accueil' : 'vue-calendrier';
     if (evtDetail) evtDetail.reunion = r;
     message($('erreur-evt'), '');
@@ -1715,8 +1729,8 @@
     if (!d) { const s = document.createElement('p'); s.className = 'vide'; s.textContent = 'Chargement…'; tu.hidden = false; tu.appendChild(s); }
 
     // Comptes rendus
-    const cr = $('evt-cr'); cr.innerHTML = ''; cr.hidden = !evtCROuvert;
-    if (evtCROuvert) {
+    const cr = $('evt-cr'); cr.innerHTML = ''; cr.hidden = !evtCROuvert || !d;
+    if (evtCROuvert && d) {
       const h = document.createElement('h2'); h.className = 'titre-bloc'; h.textContent = 'Comptes rendus'; cr.appendChild(h);
       const boite = document.createElement('div'); boite.className = 'boite';
       if (!crs.length) { const pv = document.createElement('p'); pv.className = 'vide'; pv.style.padding = '12px 14px'; pv.style.margin = '0'; pv.textContent = 'Pas encore de compte rendu.'; boite.appendChild(pv); }
