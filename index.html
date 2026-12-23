@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Festivités Cournonterralaises</title>
 <meta name="description" content="Calendrier, factures, sponsors et sondages du comité des Festivités Cournonterralaises.">
-<meta name="theme-color" content="#05051A">
+<meta name="theme-color" content="#2333B8">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="32x32" href="icones/favicon-32.png">
 <link rel="apple-touch-icon" href="icones/apple-touch-icon.png">
@@ -15,684 +15,382 @@
 <meta name="apple-mobile-web-app-title" content="Festivités">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@700&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script>
+  // Thème clair / sombre : appliqué avant l'affichage, pour éviter un flash blanc
+  function appliquerTheme() {
+    let choix = 'auto'; try { choix = localStorage.getItem('festivites-theme') || 'auto'; } catch (e) {}
+    if (window.themeChoisi) choix = window.themeChoisi;
+    const sombre = choix === 'sombre' || (choix === 'auto' && matchMedia('(prefers-color-scheme: dark)').matches);
+    document.documentElement.dataset.theme = sombre ? 'sombre' : 'clair';
+    document.querySelector('meta[name="theme-color"]').content = sombre ? '#1F2C99' : '#2333B8';
+    return choix;
+  }
+  appliquerTheme();
+</script>
 <style>
-  :root {
-    --vert: #4DAE30;
-    --vert-clair: #A3D18F;
-    --vert-fonce: #2F7A1B;
-    --rouge: #FF1A1A;
-    --rouge-clair: #F87C78;
-    --fond: #F8F7F2;
-    --texte: #1C1C1A;
-    --gris: #6B6B66;
-    --bord: #D6D4CC;
-    --serif: 'DM Serif Display', Georgia, serif;
+  /* =====================================================================
+     Festivités – un seul thème. Règle : la page est blanche, le bleu sert
+     à agir, et seul ce qui attend une réponse est posé sur un fond teinté.
+     ===================================================================== */
+  :root { color-scheme: light;
+    --bleu: #2333B8; --bleu-fonce: #1A2690; --teinte: #EEF1FC; --teinte-trait: #CBD3F5;
+    --encre: #161C36; --ardoise: #59617B; --trait: #E0E4ED; --champ: #B9C0D0; --surface: #FFFFFF; --voile: #F5F6FA;
+    --lien: #2333B8; --bandeau: #2333B8; --toast: #161C36; --invite: #6A728A; --present-plein: #1B7A48; --absent-plein: #B9302A; --absent-trait: #E8BFBC;
+    --present: #176B3F; --present-fond: #E4F4EB; --absent: #A92A25; --absent-fond: #FBE9E7; --ambre: #7A4D00; --ambre-fond: #FFF1D3;
+    --titre: 'Bricolage Grotesque', 'Figtree', system-ui, sans-serif;
+    --texte: 'Figtree', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+    --r: 12px; --marge: 20px; --largeur: 560px; --nav-h: 0px;
+    --bas: env(safe-area-inset-bottom, 0px);
   }
+  :root[data-theme="sombre"] { color-scheme: dark;
+    --surface: #141930; --voile: #1B213B; --encre: #EEF0FA; --ardoise: #A9B1CC; --invite: #929BB8; --trait: #2C3454; --champ: #525C84;
+    --bleu: #4055E0; --bleu-fonce: #3345C4; --lien: #A9B6FF; --bandeau: #1F2C99; --teinte: #222A52; --teinte-trait: #3D4880; --toast: #39447A;
+    --present: #7FDCA6; --present-fond: #173A2C; --present-plein: #1B7A48; --absent: #FFA39B; --absent-fond: #47222A; --absent-plein: #B9302A; --absent-trait: #7A3B42;
+    --ambre: #F5C668; --ambre-fond: #41331A; }
+  :root[data-theme="sombre"] select.saisie { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%23A9B1CC' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 6l5 5 5-5'/%3E%3C/svg%3E"); }
+  .theme-choix { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; padding: 4px; border-radius: var(--r); background: var(--voile); }
+  .theme-choix button { min-height: 44px; padding: 0 4px; border: 0; border-radius: 9px; background: none; color: var(--ardoise); font-weight: 600; font-size: 15px; }
+  .theme-choix button[aria-checked="true"] { background: var(--bleu); color: #fff; }
   * { box-sizing: border-box; }
-  html, body { margin: 0; min-height: 100%; background: var(--fond); color: var(--texte);
-    font-family: Inter, system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
-  .page { max-width: 480px; margin: 0 auto; min-height: 100vh; display: flex; flex-direction: column; }
   [hidden] { display: none !important; }
-  button { font: inherit; color: inherit; }
-  button:focus-visible, input:focus-visible, select:focus-visible { outline: 3px solid var(--vert-fonce); outline-offset: 2px; }
-
-  /* ---------- Connexion ---------- */
-  .entete { background: var(--vert); color: #fff; border-radius: 0 0 56px 56px;
-    padding: 56px 20px 40px; display: flex; flex-direction: column; align-items: center; gap: 18px; text-align: center; }
-  .entete img { width: 62%; max-width: 230px; height: auto; aspect-ratio: 403 / 302; display: block; }
-  .entete h1 { margin: 0; font-family: var(--serif); font-weight: 400; font-size: clamp(24px, 7.4vw, 32px); line-height: 1.1; }
-
-  .formulaire { padding: 36px 24px 32px; display: flex; flex-direction: column; gap: 10px; }
-  h2 { margin: 0 0 18px; font-family: var(--serif); font-weight: 400; font-size: 34px; }
-  label.titre { font-size: 14px; font-weight: 500; letter-spacing: .02em; text-transform: uppercase; margin-top: 6px; }
-  .champ { position: relative; }
-  .saisie { width: 100%; height: 56px; border: 1px solid var(--bord); border-radius: 12px;
-    background: #fff; padding: 0 18px; font: inherit; font-size: 17px; color: var(--texte); }
-  .saisie::placeholder { color: #8E8C86; }
-  .saisie:focus { outline: 3px solid rgba(77,174,48,.35); border-color: var(--vert); }
-  .saisie.mdp { padding-right: 56px; }
-  .oeil { position: absolute; right: 6px; top: 6px; width: 44px; height: 44px; border: 0; background: none;
-    border-radius: 10px; cursor: pointer; display: flex; align-items: center; justify-content: center; color: var(--gris); }
-  .options { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 14px 0 10px; flex-wrap: wrap; }
-  .souvenir { display: flex; align-items: center; gap: 10px; min-height: 44px; color: var(--vert-fonce); font-size: 16px; cursor: pointer; }
-  .souvenir input { width: 22px; height: 22px; accent-color: var(--vert); margin: 0; }
-  .lien { background: none; border: 0; padding: 10px 0; font-size: 16px; font-weight: 700; color: var(--vert-fonce); cursor: pointer; }
-  .bouton { height: 58px; border: 0; border-radius: 12px; background: var(--vert); color: #fff; cursor: pointer;
-    font-family: var(--serif); font-size: 28px; margin-top: 6px; }
-  .bouton:disabled { opacity: .7; cursor: wait; }
-  .message { border-radius: 12px; padding: 12px 14px; font-size: 15px; line-height: 1.45; }
-  .message.erreur { background: #F9E1DF; color: #A3201C; }
-  .message.info { background: #E6F2E0; color: #24521A; }
-
-  /* ---------- Calendrier ---------- */
-  .bandeau { background: var(--vert); color: #fff; border-radius: 0 0 56px 56px; padding: 34px 22px 30px 28px;
-    display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-  .bandeau h1 { margin: 0; font-family: var(--serif); font-weight: 400; font-size: clamp(30px, 9vw, 40px); }
-  .bandeau img { width: 40%; max-width: 150px; height: auto; aspect-ratio: 403 / 302; display: block; }
-  .contenu { padding: 18px 20px 40px; display: flex; flex-direction: column; gap: 10px; }
-  .ajouter { width: 48px; height: 48px; border-radius: 99px; border: 0; background: var(--vert-clair); cursor: pointer;
-    display: flex; align-items: center; justify-content: center; margin-left: 10px; }
-  .section { margin: 18px 0 4px 6px; font-family: var(--serif); font-size: 18px; letter-spacing: .02em; text-transform: uppercase; }
-  .carte { background: #fff; border: 1px solid var(--bord); border-radius: 14px; overflow: hidden; }
-  .pastilles { background: var(--fond); border-bottom: 1px solid var(--bord); padding: 6px; display: grid;
-    grid-template-columns: auto auto minmax(0, 1fr); gap: 6px; }
-  .pastille { border-radius: 10px; padding: 6px 10px; font-family: var(--serif); font-size: 14px; text-align: center;
-    white-space: nowrap; background: var(--vert-clair); min-width: 70px; }
-  .pastille.lieu { overflow: hidden; text-overflow: ellipsis; }
-  .pastille.lieu { text-align: left; padding-left: 14px; }
-  .carte.bureau .pastille { background: var(--rouge-clair); }
-  .corps { display: flex; align-items: center; gap: 12px; padding: 12px 6px 12px 14px; min-height: 84px; }
-  .corps h3 { margin: 0; flex: 1; min-width: 0; font-family: var(--serif); font-weight: 400; font-size: clamp(22px, 7vw, 30px); line-height: 1.1; }
-  .reponses { display: flex; flex-direction: column; gap: 6px; flex-shrink: 0; }
-  .rep { width: 104px; min-height: 30px; border: 1.5px solid #1C1C1A; border-radius: 9px; background: var(--fond);
-    font-family: var(--serif); font-size: 18px; line-height: 1; padding: 4px 0; cursor: pointer; }
-  .rep[aria-pressed="true"].present { background: var(--vert); color: #fff; }
-  .rep[aria-pressed="true"].absent { background: var(--rouge); color: #fff; }
-  .rep:disabled { cursor: default; }
-  .vide { color: var(--gris); font-size: 15px; margin: 4px 6px; }
-  .pied { display: flex; justify-content: center; padding: 10px 0 0; }
-  .secondaire { height: 48px; padding: 0 18px; border: 1px solid var(--bord); border-radius: 12px; background: #fff; font-weight: 600; cursor: pointer; }
-
-  /* Ajout au calendrier */
-  .ajout { padding: 34px 22px 40px; display: flex; flex-direction: column; gap: 18px; }
-  .cache { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
-  .ligne3 { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, .85fr) minmax(0, 1.6fr); gap: 8px; }
-  .bloc { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
-  .etiquette { font-family: var(--serif); font-size: 18px; }
-  .saisie.petite { height: 48px; font-size: 15px; padding: 0 12px; background: #FCFCF9; border-color: #DDDBD3; min-width: 0; }
-  .choix { display: flex; gap: 10px; }
-  .opt { min-width: 92px; height: 46px; padding: 0 14px; border: 1.5px solid #7C7B76; border-radius: 10px; background: #fff;
-    font-family: var(--serif); font-size: 19px; cursor: pointer; }
-  .opt.bureau[aria-pressed="true"] { background: var(--rouge-clair); }
-  .opt.membre[aria-pressed="true"] { background: var(--vert-clair); }
-  .aide { margin: 0; font-size: 14px; color: var(--gris); }
-  .actions { display: grid; grid-template-columns: 1fr 1.4fr; gap: 10px; margin-top: 10px; }
-  .actions .bouton { margin: 0; font-size: 24px; height: 54px; }
-  .actions .secondaire { height: 54px; }
-  /* Barre de navigation en bas */
-  .nav { position: fixed; bottom: 0; left: 50%; transform: translateX(-50%); width: 100%; max-width: 480px; z-index: 5;
-    background: #fff; border-top: 1px solid var(--bord); display: grid; grid-auto-flow: column; grid-auto-columns: 1fr;
-    padding-bottom: env(safe-area-inset-bottom); }
-  .nav button { border: 0; background: none; min-height: 62px; display: flex; flex-direction: column; align-items: center;
-    justify-content: center; gap: 3px; font-family: var(--serif); font-size: 15px; color: var(--gris); cursor: pointer; }
-  .nav button[aria-current="page"] { color: var(--vert-fonce); }
-  .nav button[aria-current="page"] svg { stroke: var(--vert-fonce); }
-  .avec-nav { padding-bottom: 96px !important; }
-
-  /* Factures */
-  .ticket { border: 2px dashed #C9C6BB; background: #fff; border-radius: 16px; padding: 18px; display: flex; align-items: center;
-    gap: 14px; cursor: pointer; min-height: 88px; }
-  .ticket:focus-within { outline: 3px solid var(--vert-fonce); outline-offset: 2px; }
-  .ticket .icone { width: 56px; height: 56px; border-radius: 14px; background: #E6F2E0; flex-shrink: 0; display: flex;
-    align-items: center; justify-content: center; overflow: hidden; }
-  .ticket .icone img { width: 100%; height: 100%; object-fit: cover; }
-  .ticket strong { font-family: var(--serif); font-weight: 400; font-size: 20px; display: block; }
-  .ticket span.sous { font-size: 14px; color: var(--gris); }
-  .ticket input { position: absolute; width: 1px; height: 1px; opacity: 0; }
-  .puces { display: flex; flex-wrap: wrap; gap: 8px; }
-  .puce { min-height: 40px; padding: 0 14px; border: 1.5px solid #7C7B76; border-radius: 99px; background: #fff;
-    font-family: var(--serif); font-size: 16px; cursor: pointer; }
-  .puce[aria-pressed="true"] { background: var(--vert-clair); border-color: var(--vert-fonce); }
-  .liste { display: flex; flex-direction: column; gap: 10px; }
-  .ligne-facture { background: #fff; border: 1px solid var(--bord); border-radius: 14px; padding: 12px 14px; display: flex;
-    align-items: center; gap: 12px; }
-  .ligne-facture .txt { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
-  .ligne-facture b { font-family: var(--serif); font-weight: 400; font-size: 19px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .ligne-facture small { font-size: 13px; color: var(--gris); }
-  .statut { font-size: 13px; font-weight: 600; padding: 4px 10px; border-radius: 99px; white-space: nowrap; }
-  .statut.attente { background: #FCEBC8; color: #6B4A00; }
-  .statut.validee { background: #E3F1E6; color: #1E5B2B; }
-  .statut.refusee { background: #F9E1DF; color: #A3201C; }
-  /* Trésorerie */
-  .solde { background: var(--vert); color: #fff; border-radius: 20px; padding: 18px 18px 16px; display: flex; flex-direction: column; gap: 12px; }
-  .solde .lib { font-size: 14px; color: #EAF6E4; }
-  .solde .gros { font-family: var(--serif); font-size: 40px; line-height: 1; }
-  .solde .deux { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-  .solde .case { background: rgba(0,0,0,.14); border-radius: 12px; padding: 8px 12px; display: flex; flex-direction: column; gap: 2px; }
-  .solde .case b { font-family: var(--serif); font-weight: 400; font-size: 20px; }
-  .compteur { display: inline-block; min-width: 26px; padding: 2px 8px; margin-left: 6px; border-radius: 99px; background: #FCEBC8; color: #6B4A00;
-    font-family: Inter, sans-serif; font-size: 13px; font-weight: 700; text-align: center; vertical-align: middle; }
-  .a-valider { background: #fff; border: 1px solid var(--bord); border-radius: 14px; overflow: hidden; }
-  .a-valider .haut { display: flex; gap: 12px; padding: 12px 14px; align-items: flex-start; }
-  .a-valider .txt { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
-  .a-valider b { font-family: var(--serif); font-weight: 400; font-size: 20px; }
-  .a-valider small { font-size: 13px; color: var(--gris); line-height: 1.4; }
-  .a-valider .montant { font-family: var(--serif); font-size: 22px; white-space: nowrap; }
-  .voir { align-self: flex-start; margin-top: 4px; border: 0; background: none; padding: 6px 0; color: var(--vert-fonce); font-weight: 700; font-size: 14px; cursor: pointer; }
-  .a-valider .bas { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 0 14px 12px; }
-  .valider, .refuser { height: 44px; border-radius: 10px; border: 1.5px solid #1C1C1A; font-family: var(--serif); font-size: 19px; cursor: pointer; }
-  .valider { background: var(--vert); color: #fff; }
-  .refuser { background: #fff; }
-  .refuser.confirmer { background: var(--rouge); color: #fff; }
-  .motif { grid-column: 1 / -1; height: 44px; border: 1px solid var(--bord); border-radius: 10px; padding: 0 12px; font: inherit; font-size: 15px; }
-  .barre-cat { background: #fff; border: 1px solid var(--bord); border-radius: 14px; padding: 10px 14px; display: flex; flex-direction: column; gap: 6px; }
-  .barre-cat .l1 { display: flex; justify-content: space-between; gap: 10px; font-size: 15px; }
-  .barre-cat .l1 span:first-child { font-family: var(--serif); font-size: 17px; }
-  .barre-cat .l1 span:last-child { font-weight: 600; }
-  .jauge { height: 8px; border-radius: 99px; background: #ECEAE2; overflow: hidden; }
-  .jauge i { display: block; height: 100%; border-radius: 99px; background: var(--vert); }
-  .barre-cat small { font-size: 13px; color: var(--gris); }
-  .visionneuse { position: fixed; inset: 0; z-index: 20; background: rgba(0,0,0,.88); display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 16px; gap: 12px; }
-  .visionneuse img { max-width: 100%; max-height: 80vh; border-radius: 8px; background: #fff; }
-  .visionneuse .fermer { height: 48px; padding: 0 22px; border: 0; border-radius: 12px; background: #fff; font-weight: 600; font-size: 16px; cursor: pointer; }
-  .visionneuse a { color: #fff; font-weight: 600; }
-  /* Recettes + membres */
-  .btn-ligne { height: 50px; border-radius: 12px; border: 1.5px dashed var(--vert-fonce); background: #fff; color: var(--vert-fonce);
-    font-family: var(--serif); font-size: 19px; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; }
-  .ligne-recette { background: #fff; border: 1px solid var(--bord); border-radius: 14px; padding: 12px 14px; display: flex; gap: 12px; align-items: center; }
-  .ligne-recette .txt { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
-  .ligne-recette b { font-family: var(--serif); font-weight: 400; font-size: 18px; }
-  .ligne-recette small { font-size: 13px; color: var(--gris); }
-  .ligne-recette .plus { font-family: var(--serif); font-size: 20px; color: var(--vert-fonce); white-space: nowrap; }
-  .membre { width: 100%; text-align: left; background: #fff; border: 1px solid var(--bord); border-radius: 14px; padding: 12px 14px;
-    display: flex; align-items: center; gap: 12px; cursor: pointer; }
-  .membre.off { opacity: .6; }
-  .avatar { width: 44px; height: 44px; border-radius: 99px; background: var(--vert-clair); display: flex; align-items: center;
-    justify-content: center; font-weight: 700; font-size: 15px; flex-shrink: 0; }
-  .membre .txt { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
-  .membre b { font-family: var(--serif); font-weight: 400; font-size: 19px; }
-  .membre small { font-size: 13px; color: var(--gris); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .role { font-size: 13px; font-weight: 700; padding: 4px 10px; border-radius: 99px; background: #E6F2E0; color: #24521A; white-space: nowrap; }
-  .role.Président { background: #F9E1DF; color: #8A1A17; }
-  .role.Trésorier { background: #FCEBC8; color: #6B4A00; }
-  .role.Bureau { background: #E3ECF6; color: #24476E; }
-  .role.Secrétaire { background: #EDE3F6; color: #4E2A6E; }
-  .interrupteur { display: flex; align-items: center; gap: 12px; min-height: 48px; font-size: 16px; cursor: pointer; }
-  .interrupteur input { width: 24px; height: 24px; accent-color: var(--vert); margin: 0; }
-  .titre-page { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
-  /* Sponsors */
-  .nav button { font-size: clamp(12px, 3.4vw, 15px); }
-  .sp-carte { width: 100%; text-align: left; background: #fff; border: 1px solid var(--bord); border-radius: 14px; padding: 12px 14px;
-    display: flex; flex-direction: column; gap: 6px; cursor: pointer; }
-  .sp-carte .l1 { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
-  .sp-carte b { font-family: var(--serif); font-weight: 400; font-size: 20px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .sp-carte small { font-size: 13px; color: var(--gris); }
-  .sp-carte .m { font-family: var(--serif); font-size: 18px; white-space: nowrap; }
-  .etat { font-size: 13px; font-weight: 700; padding: 4px 10px; border-radius: 99px; white-space: nowrap; background: #ECEAE2; color: #4A4943; }
-  .etat.e1 { background: #E3ECF6; color: #24476E; }
-  .etat.e2 { background: #FCEBC8; color: #6B4A00; }
-  .etat.e3 { background: #FFE0C2; color: #7A3E00; }
-  .etat.e4 { background: #E3F1E6; color: #1E5B2B; }
-  .etat.e5 { background: var(--vert); color: #fff; }
-  .etat.e0 { background: #F1F0EA; color: #6B6B66; }
-  .etapes { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; }
-  .etapes span { font-size: 13px; font-weight: 600; text-align: center; color: var(--gris); padding-top: 8px; border-top: 4px solid #DDDBD3; }
-  .etapes span.fait { color: var(--vert-fonce); border-color: var(--vert); }
-  .encadre { background: #fff; border: 1px solid var(--bord); border-radius: 14px; padding: 14px; display: flex; flex-direction: column; gap: 10px; }
-  .encadre h3 { margin: 0; font-family: var(--serif); font-weight: 400; font-size: 21px; }
-  .encadre p { margin: 0; font-size: 15px; line-height: 1.45; }
-  textarea.saisie { height: auto; min-height: 90px; padding: 12px; resize: vertical; font: inherit; font-size: 15px; }
-  select.saisie { appearance: auto; }
-  .a-faire { border-left: 0; }
-  .tache { background: #fff; border: 1px solid var(--bord); border-radius: 14px; padding: 12px 14px; display: flex; flex-direction: column; gap: 8px; }
-  .tache b { font-family: var(--serif); font-weight: 400; font-size: 19px; }
-  .tache small { font-size: 13px; color: var(--gris); line-height: 1.4; }
-  .tache .bas2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-  .lien-bouton { display: inline-flex; align-items: center; justify-content: center; height: 46px; border-radius: 12px; background: var(--vert);
-    color: #fff; font-family: var(--serif); font-size: 19px; text-decoration: none; padding: 0 16px; }
-  /* Réglages : catégories et fêtes */
-  .reglage { background: #fff; border: 1px solid var(--bord); border-radius: 14px; overflow: hidden; }
-  .reglage .item { display: flex; align-items: center; gap: 6px; padding: 6px 6px 6px 14px; border-bottom: 1px solid #EFEDE6; min-height: 54px; }
-  .reglage .item:last-child { border-bottom: 0; }
-  .reglage .item span { flex: 1; min-width: 0; font-family: var(--serif); font-size: 18px; }
-  .reglage .item input { flex: 1; min-width: 0; height: 42px; }
-  .icone-btn { width: 44px; height: 44px; border: 0; border-radius: 10px; background: none; cursor: pointer; display: flex;
-    align-items: center; justify-content: center; color: var(--gris); flex-shrink: 0; }
-  .icone-btn:hover { background: #F1F0EA; }
-  .icone-btn.danger { color: #A3201C; }
-  .ajout-ligne { display: flex; gap: 8px; }
-  .ajout-ligne input { flex: 1; min-width: 0; }
-  .ajout-ligne button { height: 48px; padding: 0 16px; border: 0; border-radius: 12px; background: var(--vert); color: #fff;
-    font-family: var(--serif); font-size: 18px; cursor: pointer; }
-  /* Carte calendrier v2 : tenue, nombre de présents, motif d'absence */
-  .carte .haut2 { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; align-items: start; padding-right: 8px; }
-  .carte .pastilles { border-bottom: 1px solid var(--bord); border-right: 1px solid var(--bord); border-radius: 0 0 14px 0;
-    display: flex; flex-wrap: wrap; overflow: hidden; }
-  .carte .pastille { min-width: 0; flex: 0 1 auto; }
-  .carte .pastille.lieu { flex: 1 1 90px; }
-  .carte .saut { flex-basis: 100%; height: 0; }
-  .carte .haut2 .reponses { padding-top: 8px; }
-  .pastille.tenue { grid-column: 1 / -1; justify-self: start; background: #E25C55 !important; color: #fff; min-width: 0; max-width: 100%;
-    overflow: hidden; text-overflow: ellipsis; }
-  .carte .bas3 { display: flex; align-items: flex-end; justify-content: space-between; gap: 10px; padding: 8px 10px 10px 18px; }
-  .carte .bas3 h3 { margin: 0; flex: 1; min-width: 0; font-family: var(--serif); font-weight: 400; font-size: clamp(22px, 7vw, 30px); line-height: 1.1; }
-  .nb-presents { display: inline-flex; align-items: center; gap: 4px; height: 30px; min-width: 44px; padding: 0 10px; border: 1.5px solid #1C1C1A;
-    border-radius: 99px; background: #fff; color: var(--vert-fonce); font-family: var(--serif); font-size: 16px; cursor: pointer; flex-shrink: 0; }
-  .nb-presents svg { color: var(--vert); }
-  .details { border-top: 1px solid var(--bord); padding: 10px 18px 14px; display: flex; flex-direction: column; gap: 6px; font-size: 15px; }
-  .details h4 { margin: 4px 0 0; font-family: var(--serif); font-weight: 400; font-size: 17px; }
-  .details ul { margin: 0; padding-left: 18px; line-height: 1.5; }
-  .details .motif-txt { color: var(--gris); }
-  .zone-motif { border-top: 1px solid var(--bord); padding: 12px 14px 14px; display: flex; flex-direction: column; gap: 8px; }
-  .zone-motif label { font-family: var(--serif); font-size: 17px; }
-  .zone-motif .deux-btn { display: grid; grid-template-columns: 1fr 1.4fr; gap: 8px; }
-  .zone-motif .deux-btn button { height: 44px; border-radius: 10px; font-family: var(--serif); font-size: 18px; cursor: pointer; border: 1.5px solid #1C1C1A; }
-  .mon-motif { padding: 0 18px 12px; font-size: 13px; color: var(--gris); }
-  .bandeau .titres { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
-  .bandeau .salut { margin: 0; font-size: 17px; font-weight: 500; color: #F2FAEE; overflow-wrap: anywhere; }
-  /* =================== THÈME ROSE → ORANGE =================== */
-  :root {
-    --grad: linear-gradient(120deg, #FC65AB 0%, #F67236 100%);
-    --vert: #F2627F;          /* couleur principale (unie) */
-    --vert-clair: #FFE0EA;    /* fond rose clair (sélection) */
-    --vert-fonce: #C42F68;    /* rose foncé lisible pour les petits textes */
-    --present: #0E9956;
-  }
-  button:focus-visible, input:focus-visible, select:focus-visible, a:focus-visible { outline: 3px solid var(--vert-fonce); }
-  .saisie:focus { outline: 3px solid rgba(242, 98, 127, .3); border-color: var(--vert); }
+  html { height: 100%; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; touch-action: manipulation; }
+  body { margin: 0; min-height: 100%; background: var(--surface); color: var(--encre); font: 400 16px/1.45 var(--texte);
+    -webkit-font-smoothing: antialiased; overscroll-behavior-y: none; -webkit-tap-highlight-color: transparent; }
+  .page { max-width: var(--largeur); margin: 0 auto; min-height: 100vh; min-height: 100dvh; }
+  button, input, select, textarea { font: inherit; color: inherit; }
+  button { cursor: pointer; }
+  button:disabled { cursor: default; }
+  h1, h2, h3, h4, p, ul { margin: 0; }
+  h1, h2, h3 { font-family: var(--titre); font-weight: 700; line-height: 1.15; letter-spacing: -.01em; overflow-wrap: anywhere; }
+  small { font-size: 14px; color: var(--ardoise); line-height: 1.4; }
+  :focus-visible { outline: 3px solid var(--lien); outline-offset: 2px; }
   .cache { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
-  /* Connexion */
-  .entete { background: var(--grad); border-radius: 0; padding: 48px 20px 52px; }
-  .entete img { width: 72%; max-width: 300px; }
-  .bouton, .lien-bouton, .actions .bouton { background: var(--grad); }
-  .souvenir { color: #E2477F; }
-  .souvenir input { accent-color: #E2477F; }
-  .lien { color: var(--vert-fonce); }
+  /* ---------- Bandeau ---------- */
+  .tete { position: sticky; top: 0; z-index: 4; background: var(--bandeau); color: #fff; display: flex; align-items: center; gap: 8px;
+    min-height: 64px; padding: max(8px, env(safe-area-inset-top)) max(14px, env(safe-area-inset-right)) 8px max(var(--marge), env(safe-area-inset-left)); }
+  .tete h1 { flex: 1; min-width: 0; font-size: 26px; }
+  .tete.sous { padding-left: 6px; }
+  .tete.sous h1 { font-size: 21px; }
+  .tete :focus-visible { outline-color: #fff; }
+  .retour { width: 44px; height: 44px; flex-shrink: 0; border: 0; background: none; display: grid; place-items: center; border-radius: 99px; }
+  .avatar-btn { width: 44px; height: 44px; flex-shrink: 0; border: 0; border-radius: 99px; background: #fff; color: #2333B8; font-weight: 700; font-size: 15px; }
+  .b-annee { font-weight: 400; opacity: .85; }
 
-  /* En-tête des pages : tuile logo + tuile bienvenue */
-  .entete2 { display: grid; grid-template-columns: minmax(0, 26fr) minmax(0, 74fr); gap: 6px; }
-  .tuile-logo, .tuile-salut { background: var(--grad); color: #fff; display: flex; align-items: center; justify-content: center; }
-  .tuile-logo { border-radius: 0 0 40px 0; padding: 14px 8px; min-height: 120px; }
-  .tuile-logo img { width: 100%; max-width: 130px; height: auto; aspect-ratio: 403 / 302; display: block; }
-  .tuile-salut { border-radius: 0 0 0 40px; padding: 12px 14px; }
-  .bienvenue { margin: 0; font-family: var(--serif); font-size: clamp(24px, 7.6vw, 38px); line-height: 1.05; text-align: center; overflow-wrap: anywhere; }
-  .bienvenue span { display: block; }
-  .onglet-titre { margin: 8px 0 0; display: inline-block; align-self: flex-start; background: var(--grad); color: #fff;
-    font-family: var(--serif); font-weight: 400; font-size: clamp(24px, 7vw, 32px); line-height: 1;
-    padding: 12px 34px 12px 26px; border-radius: 0 40px 40px 0; max-width: 85%; overflow-wrap: anywhere; }
-  #vue-calendrier, #vue-ajout, #vue-factures, #vue-tresorerie, #vue-recette, #vue-membres, #vue-membre,
-  #vue-sponsors, #vue-sponsor, #vue-listes { display: flex; flex-direction: column; }
-  [hidden] { display: none !important; }
+  /* ---------- Structure des pages ---------- */
+  .contenu, .ajout { padding: 20px var(--marge) 40px; display: flex; flex-direction: column; gap: 14px; }
+  .ajout { gap: 20px; }
+  .contenu > .ajout { padding: 0; }
+  .avec-nav { padding-bottom: calc(var(--nav-h) + 32px + var(--bas)); }
+  #vue-calendrier .avec-nav { padding-bottom: calc(var(--nav-h) + 96px + var(--bas)); }
+  .bloc { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+  .deux-col { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; }
+  .liste { display: flex; flex-direction: column; }
+  .section { font-family: var(--titre); font-weight: 700; font-size: 20px; line-height: 1.2; margin-top: 18px; }
+  .contenu > div > .section { margin-bottom: 14px; }
+  .contenu > .section:first-child, main.ajout > .section { margin-top: 0; }
+  .contenu > .message[hidden] + .section { margin-top: 0; }
+  main.ajout > .section:not(:first-of-type) { margin-top: 12px; }
+  .titre-bloc { font-size: 20px; margin-top: 10px; }
+  .vide, .aide { color: var(--ardoise); font-size: 15px; }
+  .resume { font-size: 17px; }
+  .resume b { font-weight: 700; }
+  .message { border-radius: var(--r); padding: 12px 14px; font-size: 15px; }
+  .message.erreur { background: var(--absent-fond); color: var(--absent); }
+  .message.info { background: var(--present-fond); color: var(--present); }
+  #info { background: var(--teinte); color: var(--lien); }
 
-  /* Bouton + du calendrier */
-  .ajouter { background: var(--grad); }
+  /* ---------- Boutons ---------- */
+  .bouton, .lien-bouton, .valider, .so-voter, .notif-boutons button, .ajout-ligne button, .formulaire-simple [type="submit"], .formulaire-simple .envoyer {
+    min-height: 50px; padding: 0 18px; border: 0; border-radius: var(--r); background: var(--bleu); color: #fff; font-weight: 600; font-size: 17px;
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px; text-align: center; text-decoration: none; }
+  .secondaire, .btn-ligne, .refuser, .notif-boutons .plus-tard {
+    min-height: 50px; padding: 0 18px; border: 1.5px solid var(--champ); border-radius: var(--r); background: var(--surface); color: var(--encre); font-weight: 600; font-size: 16px;
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px; text-align: center; text-decoration: none; }
+  .btn-ligne { color: var(--lien); border-color: var(--teinte-trait); }
+  .btn-ligne.principal { background: var(--bleu); border-color: var(--bleu); color: #fff; font-size: 17px; }
+  .bouton:active, .valider:active, .so-voter:active, .btn-ligne.principal:active { background: var(--bleu-fonce); }
+  button:disabled { opacity: .6; }
+  .danger-txt { color: var(--absent); border-color: var(--absent-trait); }
+  .actions { display: grid; grid-template-columns: 1fr 1.5fr; gap: 10px; }
+  .lien, .lien-noms, .voir { align-self: flex-start; min-height: 44px; padding: 0; border: 0; background: none; color: var(--lien); font-weight: 600; font-size: 15px;
+    display: inline-flex; align-items: center; gap: 8px; text-align: left; }
+  .icone-btn { width: 44px; height: 44px; flex-shrink: 0; border: 0; border-radius: 10px; background: none; color: var(--ardoise); display: grid; place-items: center; }
+  .icone-btn.danger[data-confirmer="1"] { background: var(--absent-plein); color: #fff; }
 
-  /* Cartes du calendrier */
-  .carte { border: 1.5px solid transparent; border-radius: 14px;
-    background: linear-gradient(#fff, #fff) padding-box, var(--grad) border-box; }
-  .carte .pastilles { display: grid; grid-template-columns: auto auto minmax(0, 1.6fr); gap: 6px; padding: 8px;
-    background: none; border: 0; border-radius: 0; overflow: visible; }
-  .carte .pastilles.avec-tenue { grid-template-columns: auto auto minmax(0, 1.6fr) minmax(0, 1.1fr); }
-  .carte .pastille, .carte.bureau .pastille, .pastille.tenue { background: var(--grad) !important; color: #fff; text-align: center;
-    font-family: var(--serif); font-size: 16px; padding: 7px 10px; border-radius: 10px; min-width: 0;
-    overflow: hidden; text-overflow: ellipsis; white-space: nowrap; grid-column: auto; justify-self: stretch; }
-  .carte.bureau .pastille { background: linear-gradient(120deg, #B3245F 0%, #C9471C 100%) !important; }
-  .carte .pastille.lieu { text-align: center; padding-left: 10px; }
-  .corps2 { display: flex; align-items: flex-start; gap: 12px; padding: 8px 12px 14px 16px; }
-  .corps2 .gauche { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 8px; }
-  .corps2 h3 { margin: 0; font-family: var(--serif); font-weight: 400; font-size: clamp(26px, 8.4vw, 36px); line-height: 1.05; }
-  .ligne-nb { display: flex; align-items: center; gap: 4px; }
-  .nb-presents { color: #1C1C1A; border-color: #1C1C1A; }
-  .nb-presents svg { color: #1C1C1A; }
-  .reponses { padding-top: 4px; }
-  .rep { background: #F8F7F2; }
-  .rep[aria-pressed="true"].present { background: var(--present); color: #fff; }
-  .rep:disabled { opacity: 1; }
-
-  /* Barre du bas */
-  .nav button { color: #E2477F; font-family: var(--serif); position: relative; }
-  .nav button svg { stroke: #F2627F; }
-  .nav button[aria-current="page"] { color: var(--vert-fonce); font-weight: 700; }
-  .nav button[aria-current="page"] svg { stroke: var(--vert-fonce); }
-  .nav button[aria-current="page"]::before { content: ''; position: absolute; top: 0; left: 22%; right: 22%; height: 3px;
-    border-radius: 0 0 3px 3px; background: var(--grad); }
-
-  /* Autres éléments */
-  .solde { background: var(--grad); }
-  .jauge i { background: var(--grad); }
-  .valider { background: var(--grad); }
-  .btn-ligne { border-color: #E2477F; color: var(--vert-fonce); }
-  .puce[aria-pressed="true"] { background: var(--vert-clair); border-color: var(--vert-fonce); }
-  .opt.membre[aria-pressed="true"] { background: var(--vert-clair); }
-  .message.info { background: #FFE6EE; color: #8E1E4A; }
-  .avatar { background: var(--vert-clair); }
-  .ticket .icone { background: #FFE6EE; }
-  .ticket .icone svg { stroke: var(--vert-fonce); }
-  .etapes span.fait { color: var(--vert-fonce); border-color: #F2627F; }
-  .interrupteur input { accent-color: #E2477F; }
-  .section { color: #1C1C1A; }
-  /* Bilan par manifestation */
-  .bilan { width: 100%; text-align: left; border: 1.5px solid transparent; border-radius: 14px; padding: 12px 14px; cursor: pointer;
-    background: linear-gradient(#fff, #fff) padding-box, var(--grad) border-box; display: flex; flex-direction: column; gap: 8px; }
-  .bilan .l1 { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
-  .bilan b { font-family: var(--serif); font-weight: 400; font-size: 22px; }
-  .bilan .chiffres { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
-  .bilan .chiffres div { background: #F8F7F2; border-radius: 10px; padding: 6px 8px; display: flex; flex-direction: column; gap: 1px; }
-  .bilan .chiffres small, .bilan-total small { font-size: 13px; color: var(--gris); }
-  .bilan .chiffres span { font-family: var(--serif); font-size: 16px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .plus-v { color: #0B7A45; }
-  .moins-r { color: #B42318; }
-  .bilan .note { font-size: 13px; color: var(--gris); }
-  .bilan-total { background: var(--grad); color: #fff; border-radius: 18px; padding: 16px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
-  .bilan-total div { background: rgba(255,255,255,.18); border-radius: 12px; padding: 8px 12px; display: flex; flex-direction: column; gap: 2px; }
-  .bilan-total div.resultat { grid-column: 1 / -1; background: rgba(0,0,0,.14); }
-  .bilan-total small { color: #FFF1F5; }
-  .bilan-total span { font-family: var(--serif); font-size: 22px; }
-  .bilan-total .resultat span { font-size: 34px; }
-  .detail-lignes summary { cursor: pointer; color: var(--vert-fonce); font-weight: 600; font-size: 15px; padding: 8px 2px; min-height: 44px; display: flex; align-items: center; }
-  .detail-lignes .liste { margin-top: 4px; }
-  /* Chiffre d'affaires du jour */
-  .ca-lignes { background: #fff; border: 1px solid var(--bord); border-radius: 14px; overflow: hidden; }
-  .ca-ligne { display: flex; align-items: center; gap: 10px; padding: 6px 8px 6px 14px; border-bottom: 1px solid #EFEDE6; }
-  .ca-ligne:last-child { border-bottom: 0; }
-  .ca-ligne label { flex: 1; min-width: 0; font-family: var(--serif); font-size: 18px; }
-  .ca-ligne input { width: 120px; height: 44px; text-align: right; flex-shrink: 0; }
-  .ca-ligne { padding-right: 2px; }
-  .ca-total { display: flex; justify-content: space-between; align-items: baseline; padding: 10px 4px 0; font-size: 15px; }
-  .ca-total b { font-family: var(--serif); font-weight: 400; font-size: 26px; color: var(--vert-fonce); }
-  /* Services déjà saisis */
-  #rc-deja { color: #8E1E4A; font-weight: 600; }
-  .deja-saisis { background: #fff; border: 1px solid var(--bord); border-radius: 14px; padding: 10px 14px; font-size: 14px; line-height: 1.6; }
-  .deja-saisis b { font-family: var(--serif); font-weight: 400; font-size: 17px; display: block; margin-bottom: 2px; }
-  /* =================== THÈME V3 : BLEU NUIT → INDIGO =================== */
-  :root {
-    --grad: linear-gradient(90deg, #05051A 0%, #3533CA 100%);
-    --vert: #2F2EB7;          /* couleur principale */
-    --vert-clair: #E6E5FA;
-    --vert-fonce: #26258F;
-    --present: #33901F;
-    --absent: #C8281E;
-    --banniere: #1F00B3;
-    --orange: #FF9548;
-    --trait: #3C3B73;
-  }
-  .saisie:focus { outline: 3px solid rgba(47, 46, 183, .25); border-color: var(--vert); }
-  .souvenir { color: #1C1C1A; }
-  .souvenir input { accent-color: #1C1C1A; }
-  .lien { color: var(--vert-fonce); }
-
-  /* Connexion */
-  .entete { background: var(--grad); border-radius: 0; padding: 40px 20px 46px; }
-  .entete img { width: 70%; max-width: 300px; }
-  #vue-connexion .saisie { border: 1.5px solid #3533CA; }
-  #vue-connexion .bouton { background: linear-gradient(90deg, #000002 0%, #3432CA 100%); }
-
-  /* En-tête des pages */
-  .entete3 { background: var(--grad); color: #fff; padding: 10px 12px 14px 12px; display: flex; flex-direction: column; gap: 10px; }
-  .e3-haut { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
-  .e3-tuiles { display: flex; gap: 6px; }
-  .e3-tuile { width: 56px; height: 56px; border-radius: 10px; background: rgba(255, 255, 255, .24); display: flex; align-items: center;
-    justify-content: center; overflow: hidden; font-family: var(--serif); font-size: 24px; color: #fff; }
-  .e3-tuile img { width: 88%; height: auto; display: block; }
-  .e3-espace { font-family: var(--serif); font-size: 15px; white-space: nowrap; }
-  .e3-bas { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 48px; }
-  .e3-titre { margin: 0; font-family: var(--serif); font-weight: 400; font-size: clamp(28px, 9vw, 38px); line-height: 1.05; overflow-wrap: anywhere; }
-  .e3-actions { display: flex; gap: 8px; flex-shrink: 0; margin-left: auto; }
-  .e3-btn { width: 46px; height: 46px; border: 0; border-radius: 10px; background: rgba(255, 255, 255, .28); color: #fff;
-    display: flex; align-items: center; justify-content: center; cursor: pointer; }
-  .e3-btn.rond { border-radius: 99px; background: rgba(255, 255, 255, .7); color: var(--vert-fonce); }
-  .e3-btn:focus-visible { outline: 3px solid #fff; }
-  .contenu { padding-top: 22px; }
-
-  /* Cartes du calendrier */
-  .carte3 { width: 100%; text-align: left; border: 0; cursor: pointer; background: #fff; border-radius: 8px;
-    box-shadow: 0 4px 12px rgba(10, 10, 40, .16); padding: 12px 12px 12px 8px; display: grid; grid-template-columns: 74px minmax(0, 1fr); color: #1C1C1A; }
-  .carte3:focus-visible { outline: 3px solid var(--vert-fonce); outline-offset: 3px; }
-  .c3-date { display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; border-right: 2px solid var(--trait);
-    font-family: var(--serif); font-size: 17px; line-height: 1.05; padding-right: 8px; }
-  .c3-date .h { margin-top: 10px; font-size: 15px; }
-  .c3-corps { position: relative; padding-left: 12px; display: flex; flex-direction: column; gap: 6px; min-height: 76px; }
-  .c3-corps h3 { margin: 0; font-family: var(--serif); font-weight: 400; font-size: 22px; line-height: 1.1; padding-right: 4px; }
-  .c3-tag { display: inline-block; vertical-align: middle; margin-left: 6px; font-family: Inter, sans-serif; font-size: 13px; font-weight: 700;
-    padding: 2px 7px; border-radius: 4px; background: var(--vert-clair); color: var(--vert-fonce); }
-  .chip { align-self: flex-start; display: inline-flex; align-items: center; gap: 6px; padding: 5px 12px; border-radius: 4px; font-size: 14px; font-weight: 600; }
-  .chip.present { background: var(--present); color: #fff; }
-  .chip.absent { background: var(--absent); color: #fff; }
-  .chip.repondre { border: 1.5px solid var(--vert); color: var(--vert-fonce); background: #fff; }
-  .c3-infos { font-family: var(--serif); font-size: 15px; line-height: 1.25; padding-right: 54px; }
-  .c3-nb { position: absolute; right: 0; bottom: 0; display: flex; align-items: center; gap: 4px; color: var(--present); font-family: var(--serif); font-size: 14px; }
-
-  /* Page d'un évènement */
-  .evt-banniere { background: var(--banniere); color: #fff; border-radius: 6px; padding: 10px; display: flex; align-items: center; gap: 16px; }
-  .evt-date { flex-shrink: 0; width: 68px; height: 68px; border-radius: 8px; background: #fff; color: var(--banniere); display: flex; flex-direction: column;
-    align-items: center; justify-content: center; font-family: var(--serif); font-size: 25px; line-height: .95; }
-  .evt-titre { margin: 0; font-family: var(--serif); font-weight: 400; font-size: clamp(24px, 7.6vw, 32px); line-height: 1.05; overflow-wrap: anywhere; }
-  .evt-infos { font-size: 15px; line-height: 1.5; color: #3B3A55; }
-  .evt-infos b { font-weight: 600; color: #1C1C1A; }
-  .evt-presence { background: #fff; border: 1px solid #D5D4E2; border-radius: 6px; padding: 12px; display: flex; flex-direction: column; gap: 10px; }
-  .evt-presence .boutons { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-  .evt-presence .rep2 { height: 46px; border-radius: 6px; border: 1.5px solid #1C1C1A; background: #fff; font-family: var(--serif); font-size: 19px; cursor: pointer; }
-  .evt-presence .rep2[aria-pressed="true"].present { background: var(--present); border-color: var(--present); color: #fff; }
-  .evt-presence .rep2[aria-pressed="true"].absent { background: var(--absent); border-color: var(--absent); color: #fff; }
-  .evt-presence .rep2:disabled { cursor: default; }
-  .lien-noms { align-self: flex-start; border: 0; background: none; padding: 6px 0; color: var(--vert-fonce); font-weight: 600; font-size: 15px; cursor: pointer;
-    display: inline-flex; align-items: center; gap: 6px; }
-  .noms { font-size: 15px; line-height: 1.5; }
-  .noms h4 { margin: 6px 0 2px; font-family: var(--serif); font-weight: 400; font-size: 17px; }
-  .noms ul { margin: 0; padding-left: 18px; }
-  .noms .gris { color: var(--gris); }
-  .evt-tuiles { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
-  .tuile { min-height: 96px; border-radius: 4px; border: 1px solid #CFCFCF; background: #fff; display: flex; flex-direction: column; justify-content: space-between;
-    align-items: flex-start; gap: 10px; padding: 12px; text-align: left; font-size: 16px; cursor: pointer; color: #1C1C1A; }
-  .tuile.orange { background: var(--orange); border-color: var(--orange); }
-  .tuile[aria-expanded="true"] { border-color: var(--vert); box-shadow: 0 0 0 2px var(--vert) inset; }
-  .boite { background: #fff; border: 1px solid #CFCFCF; border-radius: 4px; }
-  .boite .ligne { display: flex; align-items: center; gap: 12px; padding: 12px 10px 12px 14px; border-bottom: 1px solid #DDDCE6; min-height: 60px; }
-  .boite .ligne:last-child { border-bottom: 0; }
-  .boite .txt { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
-  .boite .txt span:first-child { font-size: 17px; }
-  .boite .txt small { font-size: 13px; color: #5C5B70; }
-  .boite .fait span:first-child { text-decoration: line-through; color: #6B6B78; }
-  .case { width: 32px; height: 32px; border-radius: 4px; border: 1.5px solid #9C9BA8; background: #fff; flex-shrink: 0; cursor: pointer;
-    display: flex; align-items: center; justify-content: center; }
-  .case[aria-checked="true"] { background: #5A5A62; border-color: #5A5A62; }
-  .formulaire-simple { display: flex; flex-direction: column; gap: 8px; padding: 12px; border-top: 1px solid #DDDCE6; background: #FAFAFD; }
-  .formulaire-simple .deux { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 8px; }
-  .formulaire-simple button[type="submit"], .formulaire-simple .envoyer { height: 46px; border: 0; border-radius: 6px; background: var(--grad); color: #fff;
-    font-family: var(--serif); font-size: 18px; cursor: pointer; }
-  .titre-bloc { margin: 6px 0 0; font-size: 20px; font-weight: 400; }
-
-  /* Barre du bas */
-  .nav { border-top: 1px solid #E2E1EE; }
-  .nav button { color: #5B5A8C; font-family: Inter, sans-serif; font-size: 13px; font-weight: 600; }
-  .nav button svg { stroke: #5B5A8C; }
-  .nav button[aria-current="page"] { color: var(--vert-fonce); font-weight: 700; }
-  .nav button[aria-current="page"] svg { stroke: var(--vert-fonce); }
-  .nav button[aria-current="page"]::before { background: var(--grad); }
-
-  /* Divers */
-  .section { font-family: var(--serif); letter-spacing: .02em; }
-  .btn-ligne { border-color: var(--vert); color: var(--vert-fonce); }
-  .message.info { background: #EAE9FB; color: #26258F; }
-  .avatar { background: var(--vert-clair); }
-  .ticket .icone { background: var(--vert-clair); }
-  .ticket .icone svg { stroke: var(--vert-fonce); }
-  /* Sondages */
-  .sondage { background: #fff; border-radius: 8px; box-shadow: 0 4px 12px rgba(10, 10, 40, .14); padding: 14px; display: flex; flex-direction: column; gap: 10px; }
-  .sondage h3 { margin: 0; font-family: var(--serif); font-weight: 400; font-size: 21px; line-height: 1.15; }
-  .sondage > small { font-size: 13px; color: #5C5B70; }
-  .so-options { display: flex; flex-direction: column; gap: 8px; }
-  .so-option { position: relative; overflow: hidden; display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 8px 12px; text-align: left;
-    border: 1.5px solid #CFCFDA; border-radius: 8px; background: #fff; cursor: pointer; font-size: 16px; color: #1C1C1A; }
-  .so-option[aria-checked="true"] { border-color: var(--vert); }
-  .so-option:disabled { cursor: default; }
-  .so-barre { position: absolute; left: 0; top: 0; bottom: 0; background: var(--vert-clair); transition: width .4s; }
-  .so-marque, .so-texte, .so-pct { position: relative; }
-  .so-marque { width: 20px; height: 20px; border-radius: 99px; border: 2px solid #8E8DA8; flex-shrink: 0; background: #fff; }
-  .so-marque.carre { border-radius: 4px; }
-  .so-option[aria-checked="true"] .so-marque { border-color: var(--vert); background: var(--vert); box-shadow: inset 0 0 0 3px #fff; }
-  .so-texte { flex: 1; min-width: 0; }
-  .so-pct { font-size: 13px; font-weight: 600; color: var(--vert-fonce); white-space: nowrap; }
-  .so-voter { height: 46px; border: 0; border-radius: 6px; background: var(--grad); color: #fff; font-family: var(--serif); font-size: 19px; cursor: pointer; }
-  .so-outils { display: flex; flex-wrap: wrap; gap: 4px 18px; }
-  .so-choix-liste { display: flex; flex-direction: column; gap: 8px; }
-  .so-choix { display: flex; gap: 6px; align-items: center; }
-  .so-choix input { flex: 1; min-width: 0; }
-  .interrupteur input, .souvenir input { accent-color: var(--vert); }
-  /* Barre du bas : tient toujours dans la largeur, même avec 6 onglets */
-  .nav { left: 0; right: 0; transform: none; margin: 0 auto; width: auto; max-width: 480px;
-    grid-auto-columns: minmax(0, 1fr); padding-left: env(safe-area-inset-left); padding-right: env(safe-area-inset-right); }
-  .nav button { min-width: 0; padding: 6px 2px; gap: 2px; font-size: clamp(10px, 2.9vw, 12px); }
-  .nav button svg { width: 22px; height: 22px; flex-shrink: 0; }
-  .nav button span, .nav button { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .nav button::before { left: 18% !important; right: 18% !important; }
-  /* Notifications + pastilles */
-  .notif-invite { background: #fff; border: 1.5px solid var(--vert); border-radius: 8px; padding: 12px; display: flex; gap: 12px; color: var(--vert-fonce); }
-  .notif-invite svg { flex-shrink: 0; margin-top: 2px; }
-  .notif-corps { display: flex; flex-direction: column; gap: 6px; color: #1C1C1A; font-size: 14px; line-height: 1.4; }
-  .notif-corps b { font-family: var(--serif); font-weight: 400; font-size: 18px; color: var(--vert-fonce); }
-  .notif-boutons { display: flex; gap: 10px; margin-top: 4px; }
-  .notif-boutons button { height: 42px; padding: 0 18px; border-radius: 6px; border: 0; background: var(--grad); color: #fff; font-weight: 600; font-size: 15px; cursor: pointer; }
-  .notif-boutons .plus-tard { background: #fff; color: var(--vert-fonce); border: 1.5px solid #CFCFDA; }
-  .pastille-nb { position: absolute; top: 4px; left: calc(50% + 6px); min-width: 18px; height: 18px; padding: 0 5px; border-radius: 99px;
-    background: #D92D20; color: #fff; font: 700 13px/18px Inter, sans-serif; text-align: center; overflow: visible !important; }
-  /* En-tête v4 (calendrier) : logo + Prénom Nom, titre, bouton Déconnexion */
-  .entete4 { background: var(--grad); color: #fff; padding: max(8px, env(safe-area-inset-top)) 16px 14px 9px; display: flex; flex-direction: column; gap: 12px; }
-  .e4-haut { display: flex; align-items: center; gap: 14px; }
-  .e4-logo { width: 54px; height: 54px; flex-shrink: 0; border-radius: 10px; background: rgba(255, 255, 255, .26); display: flex;
-    align-items: center; justify-content: center; overflow: hidden; }
-  .e4-logo img { width: 90%; height: auto; display: block; }
-  .e4-nom { font-family: var(--serif); font-size: clamp(20px, 6.2vw, 26px); line-height: 1.1; overflow-wrap: anywhere; }
-  .e4-titre { margin: 0 0 0 6px; font-family: var(--serif); font-weight: 400; font-size: clamp(20px, 6.2vw, 26px); line-height: 1.1; }
-  .e4-actions { display: flex; justify-content: center; align-items: center; gap: 12px; padding: 5px 16px 0; }
-  .e4-deconnexion { min-width: 116px; height: 36px; padding: 0 18px; border: 0; border-radius: 8px; background: #E00000; color: #fff;
-    font: 500 16px Inter, sans-serif; cursor: pointer; }
-  .e4-deconnexion:focus-visible, .e4-ajouter:focus-visible { outline: 3px solid var(--vert-fonce); outline-offset: 2px; }
-  .e4-ajouter { width: 40px; height: 40px; border: 0; border-radius: 99px; background: var(--grad); color: #fff; display: flex; align-items: center; justify-content: center; cursor: pointer; }
-  .carte3.passee .c3-corps { justify-content: center; }
-  .case-reunion { display: flex; gap: 12px; align-items: flex-start; padding: 12px 14px; border: 1px solid var(--bord, #D9D6CE); border-radius: 12px; background: #fff; cursor: pointer; }
-  .case-reunion input { width: 22px; height: 22px; margin: 2px 0 0; accent-color: #2E2BB8; flex-shrink: 0; }
-  .case-reunion span { display: flex; flex-direction: column; gap: 2px; }
-  .case-reunion small { color: #5F5E58; font-size: 13px; }
-  .case-reunion:has(input:disabled) { opacity: .75; cursor: default; }
-  /* Calendrier bureau : bouton + flottant, réunions de bureau dorées, suivi des réponses */
-  .e4-ajouter.flottant { position: fixed; z-index: 6; width: 58px; height: 58px; right: max(16px, calc(50% - 224px));
-    bottom: calc(84px + env(safe-area-inset-bottom)); box-shadow: 0 6px 18px rgba(20, 18, 90, .45); }
-  .e4-ajouter.flottant svg { width: 28px; height: 28px; }
-  #vue-calendrier .contenu.avec-nav { padding-bottom: 170px; }
-  .carte3.bureau { box-shadow: inset 6px 0 0 #C9A227, 0 4px 12px rgba(10, 10, 40, .16); padding-left: 14px; }
-  .carte3.bureau .c3-tag { background: #F6E7B0; color: #6B5200; }
-  .c3-suivi { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; font-size: 14px; font-weight: 600; margin-top: 2px; }
-  .c3-suivi .sv b { font-weight: 800; }
-  .c3-suivi .ok { color: var(--present); }
-  .c3-suivi .ko { color: var(--absent); }
-  .c3-suivi .att { color: #6B6A75; }
-  .c3-suivi .taches { padding: 2px 8px; border-radius: 99px; background: #E8E7FB; color: #2E2BB8; font-size: 13px; }
-  .so-pastille { display: inline-flex; align-items: center; justify-content: center; min-width: 22px; height: 22px; padding: 0 6px; margin-left: 6px;
-    border-radius: 99px; background: #E00000; color: #fff; font: 700 13px Inter, sans-serif; vertical-align: middle; letter-spacing: 0; }
-  .sondage.bureau { box-shadow: inset 6px 0 0 #C9A227, 0 4px 12px rgba(10, 10, 40, .16); }
-  .sondage .c3-tag { background: #F6E7B0; color: #6B5200; }
-  /* Factures : plusieurs photos, remboursement */
-  .f-photos { display: flex; flex-wrap: wrap; gap: 10px; margin-top: -4px; }
-  .f-vignette { position: relative; width: 72px; height: 72px; border-radius: 10px; overflow: hidden; background: #fff; border: 1px solid #D9D6CE; }
-  .f-vignette img { width: 100%; height: 100%; object-fit: cover; display: block; }
-  .f-vignette .pdf { display: flex; width: 100%; height: 100%; align-items: center; justify-content: center; font-weight: 700; color: #2E2BB8; }
-  .f-vignette .retirer { position: absolute; top: 3px; right: 3px; width: 26px; height: 26px; border: 0; border-radius: 99px;
-    background: rgba(0, 0, 0, .65); color: #fff; font-size: 18px; line-height: 1; cursor: pointer; }
-  .rembours { display: block; color: #9A5B00; font-weight: 600; }
-  .rembours.ok { color: var(--present); }
-  .v-nav { display: flex; align-items: center; gap: 18px; color: #fff; font-weight: 600; }
-  .v-nav button { width: 44px; height: 44px; border: 0; border-radius: 99px; background: #fff; font-size: 26px; line-height: 1; cursor: pointer; }
-  .v-nav button:disabled { opacity: .35; cursor: default; }
-  #t-rembourser .bas .valider { flex: 1; width: 100%; white-space: nowrap; }
-  .spf-nom { margin: 4px 0 2px; font-size: 24px; }
-  /* Sponsors : RIB du comité */
-  .rib { background: #fff; border-radius: 10px; box-shadow: 0 4px 12px rgba(10, 10, 40, .12); padding: 14px; display: flex; flex-direction: column; gap: 10px;
-    border-left: 6px solid #2E2BB8; }
-  .rib h3 { margin: 0; font-family: var(--serif); font-weight: 400; font-size: 20px; }
-  .rib p { margin: 4px 0 0; font-size: 14px; color: #3d3c44; overflow-wrap: anywhere; }
-  .rib-actions { display: grid; grid-template-columns: 1fr auto; gap: 10px; }
-  .rib-actions .petit { height: 44px; font-size: 17px; padding: 0 16px; }
-  .rib-form { display: flex; flex-direction: column; gap: 6px; }
-  .rib-form .etiquette { margin-top: 6px; }
-  .puces > select { width: 100%; }
-  #r-tenues { margin-top: 8px; }
-  /* Trésorerie : saison, comparaison, export, fond de caisse */
-  .bilan-total div.comparaison { grid-column: 1 / -1; background: none; font-size: 13px; opacity: .9; padding: 0 4px; }
-  .comparaison-note { color: #3d3c44 !important; }
-  .b-annee { color: #6B6A75; font-size: .8em; }
-  .b-export { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-  .b-export .secondaire { height: 46px; font-size: 15px; }
-  .b-fond h3 { margin: 0 0 4px; font-family: var(--serif); font-weight: 400; font-size: 20px; }
-  .b-fonds { display: flex; flex-direction: column; gap: 6px; margin-top: 8px; }
-  .b-fonds .ligne-recette { gap: 8px; }
-  #t-annee { margin-bottom: 10px; }
-  /* Payé sur place */
-  #rc-depenses { display: flex; flex-direction: column; gap: 10px; padding: 10px; }
-  .dep-ligne { display: grid; grid-template-columns: 1fr 1fr auto; gap: 8px; align-items: center; padding-bottom: 10px; border-bottom: 1px solid #ECEAE3; }
-  .dep-ligne:last-child { border-bottom: 0; padding-bottom: 0; }
-  .dep-ligne .dep-libelle { grid-column: 1 / -1; }
-  #rc-ajout-depense { margin-top: 8px; }
-  #rc-total-dep { color: var(--absent); }
-  /* ===================== Lisibilité, pas de zoom, plein écran ===================== */
-  /* Une police d'écran (Inter) pour tout le texte ; la police de titre seulement pour les grands titres. */
-  :root { --display: 'DM Serif Display', Georgia, serif; --serif: Inter, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; }
-  html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; touch-action: manipulation; height: 100%; }
-  body { font-size: 16px; line-height: 1.45; overscroll-behavior-y: none; -webkit-tap-highlight-color: transparent; }
-  .page { min-height: 100vh; min-height: 100dvh; }
-  .e4-nom, .e4-titre, .entete h1, .bandeau h1, .titre-bloc, .spf-nom, h2, .corps h3, .c3-corps h3, .corps2 h3,
-  .sondage h3, .carte .bas3 h3, .rib h3, .b-fond h3, .encadre h3, .bilan-total span, .solde .gros {
-    font-family: var(--display); font-weight: 400; letter-spacing: .005em; }
-  /* Noms, montants, boutons : Inter, plus gras pour se lire d'un coup d'œil */
-  .ligne-facture b, .a-valider b, .membre b, .ligne-recette b, .ticket strong, .solde .case b, .barre-cat .l1 span:first-child,
-  .a-valider .montant, .ligne-recette .plus { font-weight: 600; letter-spacing: 0; }
-  .etiquette { font-size: 16px; font-weight: 600; color: #26252B; }
-  .section { font-size: 14px; font-weight: 700; letter-spacing: .08em; color: #3E3D47; }
-  .valider, .refuser, .bouton, .secondaire, .btn-ligne { font-weight: 600; letter-spacing: 0; }
-  .nav button { font-weight: 600; font-size: clamp(11px, 3vw, 12.5px); }
-  /* Rien en dessous de 13 px */
-  small, .note, .aide, .vide, .c3-tag, .chip, .compteur { font-size: max(13px, 1em); }
-  .aide { font-size: 14px; line-height: 1.4; color: #55545C; }
-  /* Champs : 16 px minimum, sinon l'iPhone zoome tout seul quand on touche le champ */
-  input, select, textarea, .saisie, .saisie.petite { font-size: 16px !important; }
-  textarea.saisie { line-height: 1.4; padding-top: 12px; padding-bottom: 12px; height: auto; }
-  /* Écran du téléphone en entier, y compris sous l'encoche et au-dessus de la barre d'accueil */
-  .entete4 { padding-left: max(9px, env(safe-area-inset-left)); padding-right: max(16px, env(safe-area-inset-right)); }
-  .contenu.avec-nav { padding-bottom: calc(96px + env(safe-area-inset-bottom)); }
-  #vue-calendrier .contenu.avec-nav { padding-bottom: calc(170px + env(safe-area-inset-bottom)); }
-  .e4-ajouter.flottant { bottom: calc(84px + env(safe-area-inset-bottom)); }
-  /* Formulaire d'évènement : Date + Heure côte à côte, Lieu sur toute la largeur */
-  .ligne3 { grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 10px; }
+  /* ---------- Champs ---------- */
+  .etiquette, label.titre { font-size: 15px; font-weight: 600; }
+  .saisie { width: 100%; min-width: 0; height: 50px; padding: 0 14px; border: 1.5px solid var(--champ); border-radius: var(--r); background: var(--surface); font-size: 16px; }
+  .saisie::placeholder { color: var(--invite); }
+  .saisie:focus { outline: 3px solid var(--teinte-trait); outline-offset: 0; border-color: var(--lien); }
+  .saisie:disabled { background: var(--voile); color: var(--ardoise); opacity: 1; }
+  select.saisie { appearance: none; -webkit-appearance: none; padding-right: 38px; text-overflow: ellipsis;
+    background: var(--surface) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%2359617B' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 6l5 5 5-5'/%3E%3C/svg%3E") no-repeat right 13px center; }
+  textarea.saisie { height: auto; min-height: 96px; padding: 12px 14px; line-height: 1.4; resize: vertical; }
+  input[type="date"].saisie, input[type="time"].saisie { -webkit-appearance: none; appearance: none; text-align: left; }
+  input[type="checkbox"] { width: 24px; height: 24px; margin: 0; flex-shrink: 0; accent-color: var(--bleu); }
+  .interrupteur, .souvenir { display: flex; align-items: center; gap: 12px; min-height: 44px; cursor: pointer; }
+  .case-reunion { display: flex; gap: 12px; align-items: flex-start; padding: 6px 0; cursor: pointer; }
+  .case-reunion span { display: flex; flex-direction: column; }
+  .case-reunion b { font-weight: 600; }
+  .ligne3 { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 20px 12px; }
   .ligne3 > .bloc:nth-child(3) { grid-column: 1 / -1; }
-  /* Étiquette « Bureau » des sondages : petite, à côté du titre */
-  .sondage h3 .c3-tag { display: inline-block; vertical-align: middle; margin-left: 8px; padding: 2px 8px; border-radius: 99px;
-    font: 600 13px Inter, sans-serif; letter-spacing: 0; }
-  /* Noms des sponsors : sur deux lignes plutôt que coupés */
-  .sp-carte b { white-space: normal; overflow-wrap: anywhere; line-height: 1.2; }
-  .sp-carte .l1 { align-items: flex-start; }
-  .b-export-titre { margin: 4px 0 -4px; font-weight: 600; font-size: 15px; color: #3E3D47; }
-  /* ===================== Simplicité ===================== */
-  /* Répondre depuis le calendrier */
-  .carte3[role="button"] { cursor: pointer; }
-  .carte3[role="button"]:focus-visible { outline: 3px solid #2E2BB8; outline-offset: 2px; }
-  .c3-rep { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 2px 0 4px; }
-  .c3-rep button { height: 42px; border-radius: 10px; font: 600 16px Inter, sans-serif; cursor: pointer; }
-  .c3-rep-oui { border: 0; background: var(--present); color: #fff; }
-  .c3-rep-non { border: 1.5px solid #6B6A75; background: #fff; color: #1C1C1A; }
-  /* Confirmation en bas de l'écran */
-  #toast { position: fixed; left: 50%; bottom: calc(84px + env(safe-area-inset-bottom)); transform: translate(-50%, 20px); z-index: 50;
-    width: max-content; max-width: calc(100% - 32px); padding: 12px 18px; border-radius: 12px; background: #1C1B3A; color: #fff; font: 600 15px Inter, sans-serif;
-    box-shadow: 0 8px 24px rgba(0, 0, 0, .25); opacity: 0; pointer-events: none; transition: opacity .2s, transform .2s; text-align: center; }
-  #toast.visible { opacity: 1; transform: translate(-50%, 0); }
-  /* Action en un geste avec « Annuler » */
+  #r-tenues { margin-top: 4px; }
+  .puces > select { width: 100%; }
+
+  /* ---------- Connexion ---------- */
+  .entete { background: var(--bandeau); padding: calc(36px + env(safe-area-inset-top)) 20px 36px; display: flex; justify-content: center; }
+  .entete img { width: 64%; max-width: 250px; height: auto; aspect-ratio: 403 / 302; }
+  .formulaire { padding: 28px var(--marge) 32px; display: flex; flex-direction: column; gap: 8px; }
+  .formulaire h2 { font-size: 28px; margin-bottom: 10px; }
+  .formulaire .titre { margin-top: 8px; }
+  .champ { position: relative; }
+  .saisie.mdp { padding-right: 54px; }
+  .oeil { position: absolute; right: 3px; top: 3px; width: 44px; height: 44px; border: 0; background: none; color: var(--ardoise); display: grid; place-items: center; border-radius: 10px; }
+  .options { display: flex; align-items: center; justify-content: space-between; gap: 4px 12px; flex-wrap: wrap; margin: 6px 0; }
+  .formulaire .lien { align-self: auto; }
+
+  /* ---------- Calendrier : un agenda, la date en grand ---------- */
+  #liste-avenir, #liste-terminees { display: flex; flex-direction: column; }
+  .evt { display: grid; grid-template-columns: 52px minmax(0, 1fr); gap: 16px; padding: 18px 0; border-top: 1px solid var(--trait); cursor: pointer; text-align: left; }
+  #liste-avenir .evt:first-child, #liste-terminees .evt:first-child { border-top: 0; }
+  .evt.a-repondre { background: var(--teinte); border: 0; border-radius: 16px; padding: 16px; margin: 0 -8px 8px; }
+  .evt.a-repondre + .evt:not(.a-repondre) { border-top: 0; }
+  .evt:not(.a-repondre) + .evt.a-repondre { margin-top: 0; }
+  .e-date { display: flex; flex-direction: column; align-items: center; font-size: 14px; font-weight: 600; line-height: 1.2; color: var(--ardoise); }
+  .e-date b { font: 700 36px/1 var(--titre); letter-spacing: -.03em; color: var(--lien); margin: 2px 0; }
+  .evt.passee .e-date b { color: var(--ardoise); }
+  .evt.passee { padding: 12px 0; }
+  .e-corps { min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+  .e-corps h3 { font-size: 20px; }
+  .e-infos { font-size: 15px; }
+  .e-suivi { font-size: 14px; color: var(--ardoise); }
+  .e-taches { font-size: 14px; font-weight: 600; color: var(--ambre); }
+  .e-rep { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 8px; }
+  .e-rep button { min-height: 46px; border-radius: var(--r); font-weight: 600; font-size: 16px; }
+  .e-oui { border: 0; background: var(--bleu); color: #fff; }
+  .e-non { border: 1.5px solid var(--champ); background: var(--surface); }
+  .c3-tag { display: inline-block; vertical-align: 3px; margin-left: 8px; padding: 2px 8px; border-radius: 6px; background: var(--ambre-fond); color: var(--ambre);
+    font: 600 13px/1.4 var(--texte); letter-spacing: 0; }
+  .chip { align-self: flex-start; display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; margin: 2px 0; border-radius: 8px; font-size: 14px; font-weight: 600; }
+  .chip.present { background: var(--present-fond); color: var(--present); }
+  .chip.absent { background: var(--absent-fond); color: var(--absent); }
+  .chip.repondre { background: var(--teinte); color: var(--lien); }
+  .repli > summary, .detail-lignes > summary { min-height: 48px; display: flex; align-items: center; gap: 8px; cursor: pointer; list-style: none; font-weight: 600; color: var(--lien); }
+  .repli > summary::-webkit-details-marker, .detail-lignes > summary::-webkit-details-marker { display: none; }
+  .repli > summary::after, .detail-lignes > summary::after { content: ''; width: 8px; height: 8px; border: solid currentColor; border-width: 0 2px 2px 0; transform: rotate(45deg) translate(-2px, -2px); transition: transform .15s; }
+  .repli[open] > summary::after, .detail-lignes[open] > summary::after { transform: rotate(225deg) translate(-2px, -2px); }
+  .flottant { position: fixed; z-index: 6; right: max(18px, calc(50% - var(--largeur) / 2 + 18px)); bottom: calc(var(--nav-h) + 18px + var(--bas));
+    width: 58px; height: 58px; border: 0; border-radius: 18px; background: var(--bleu); color: #fff; display: grid; place-items: center; box-shadow: 0 6px 16px rgba(22, 28, 54, .28); }
+
+  /* ---------- Notifications ---------- */
+  .notif-invite { display: flex; gap: 12px; padding: 14px; border: 1px solid var(--teinte-trait); border-radius: 16px; color: var(--lien); }
+  .notif-invite svg { flex-shrink: 0; }
+  .notif-corps { display: flex; flex-direction: column; gap: 4px; min-width: 0; color: var(--encre); font-size: 15px; overflow-wrap: anywhere; }
+  .notif-boutons { display: flex; gap: 10px; margin-top: 8px; }
+  .notif-boutons button { min-height: 44px; font-size: 15px; }
+
+  /* ---------- Page d'un évènement ---------- */
+  .evt-banniere { display: flex; align-items: center; gap: 16px; }
+  .evt-date { display: flex; flex-direction: column; align-items: center; min-width: 52px; font-weight: 600; font-size: 15px; color: var(--ardoise); line-height: 1.1; }
+  #evt-jour { font: 700 44px/1 var(--titre); letter-spacing: -.03em; color: var(--lien); }
+  .evt-titre { font-size: 27px; }
+  .evt-infos { font-size: 16px; line-height: 1.6; }
+  .evt-infos b { font-weight: 600; }
+  .evt-presence { display: flex; flex-direction: column; gap: 10px; padding: 16px; margin: 4px -8px; background: var(--teinte); border-radius: 16px; }
+  .evt-presence .boutons { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .rep2 { min-height: 50px; border: 1.5px solid var(--champ); border-radius: var(--r); background: var(--surface); font-weight: 600; font-size: 17px; }
+  .rep2[aria-pressed="true"].present { background: var(--present-plein); border-color: var(--present-plein); color: #fff; }
+  .rep2[aria-pressed="true"].absent, .rep2.confirme { background: var(--absent-plein); border-color: var(--absent-plein); color: #fff; }
+  .rep2[aria-pressed="true"]:disabled { opacity: 1; }
+  .noms { font-size: 15px; }
+  .noms h4 { margin: 10px 0 2px; font-size: 15px; font-weight: 700; }
+  .noms h4:first-child { margin-top: 0; }
+  .noms ul { padding-left: 18px; }
+  .gris { color: var(--ardoise); }
+  .evt-tuiles { display: flex; flex-direction: column; }
+  .tuile { display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 0 14px; border: 1.5px solid var(--teinte-trait); border-radius: var(--r); background: var(--surface); font-weight: 600; text-align: left; }
+  .tuile svg { width: 26px; height: 22px; }
+  .tuile svg [stroke], .tuile svg { stroke: var(--lien); }
+  .tuile[aria-expanded="true"] { background: var(--teinte); }
+  .boite .ligne { display: flex; align-items: center; gap: 12px; min-height: 60px; padding: 8px 0; border-bottom: 1px solid var(--trait); }
+  .boite .txt { flex: 1; min-width: 0; display: flex; flex-direction: column; overflow-wrap: anywhere; }
+  .boite .txt span { font-weight: 500; }
+  .boite .fait .txt span { text-decoration: line-through; color: var(--ardoise); }
+  .case { position: relative; width: 28px; height: 28px; flex-shrink: 0; padding: 0; border: 2px solid var(--champ); border-radius: 8px; background: var(--surface); display: grid; place-items: center; }
+  .case::after { content: ''; position: absolute; inset: -10px; }
+  .case[aria-checked="true"] { background: var(--present-plein); border-color: var(--present-plein); }
+  .formulaire-simple { display: flex; flex-direction: column; gap: 10px; padding: 16px 0 4px; }
+  .formulaire-simple .deux { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 10px; }
+
+  /* ---------- Lignes communes : factures, argent, sponsors, membres ---------- */
+  .ligne-facture, .ligne-recette, .membre, .sp-carte, .bilan { width: 100%; padding: 14px 0; border: 0; border-bottom: 1px solid var(--trait); background: none; text-align: left; }
+  .liste > :last-child { border-bottom: 0; }
+  .ligne-facture, .ligne-recette, .membre { display: flex; align-items: center; gap: 12px; }
+  .txt { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+  .txt b, .sp-carte b, .bilan b { font-weight: 600; font-size: 17px; line-height: 1.3; overflow-wrap: anywhere; }
+  .statut, .etat, .role { flex-shrink: 0; padding: 3px 10px; border-radius: 8px; font-size: 14px; font-weight: 600; white-space: nowrap; background: var(--voile); color: var(--ardoise); }
+  .statut.attente, .etat.e3 { background: var(--ambre-fond); color: var(--ambre); }
+  .statut.validee, .etat.e4, .etat.e5 { background: var(--present-fond); color: var(--present); }
+  .statut.refusee { background: var(--absent-fond); color: var(--absent); }
+  .etat.e2 { background: var(--teinte); color: var(--lien); }
+  .rembours { color: var(--ambre); font-weight: 600; }
+  .rembours.ok { color: var(--present); }
+  .plus, .montant, .sp-carte .m, .t-montant { font-weight: 700; font-size: 17px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .plus-v { color: var(--present); }
+  .moins-r { color: var(--absent); }
+  .compteur, .so-pastille { display: inline-grid; place-items: center; min-width: 26px; height: 26px; padding: 0 7px; margin-left: 6px; border-radius: 99px; background: var(--bleu); color: #fff;
+    font: 700 14px/1 var(--texte); vertical-align: 2px; letter-spacing: 0; }
+
+  /* ---------- Factures ---------- */
+  .ticket { position: relative; display: flex; align-items: center; gap: 14px; min-height: 92px; padding: 16px; border-radius: 16px; background: var(--teinte); cursor: pointer; }
+  .ticket:focus-within { outline: 3px solid var(--lien); outline-offset: 2px; }
+  .ticket .icone { width: 56px; height: 56px; flex-shrink: 0; border-radius: 14px; background: var(--bleu); display: grid; place-items: center; }
+  .ticket .icone svg { stroke: #fff; }
+  .ticket strong { display: block; font-size: 18px; font-weight: 700; }
+  .ticket .sous { font-size: 14px; color: var(--ardoise); }
+  .ticket input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+  .f-photos { display: flex; flex-wrap: wrap; gap: 10px; margin-top: -8px; }
+  .f-vignette { position: relative; width: 84px; height: 84px; border-radius: 12px; overflow: hidden; border: 1px solid var(--trait); }
+  .f-vignette img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .f-vignette .pdf { width: 100%; height: 100%; display: grid; place-items: center; font-weight: 700; color: var(--lien); }
+  .f-vignette .retirer { position: absolute; top: 0; right: 0; width: 36px; height: 36px; border: 0; border-radius: 0 0 0 12px; background: rgba(22, 28, 54, .78); color: #fff; font-size: 22px; line-height: 1; }
+
+  /* ---------- Trésorerie ---------- */
+  .a-valider, .tache { display: flex; flex-direction: column; gap: 10px; padding: 16px; margin: 0 -8px 10px; border-radius: 16px; background: var(--teinte); }
+  .a-valider .haut { display: flex; gap: 12px; align-items: flex-start; }
+  .a-valider .montant, .tache .t-montant { font-size: 20px; }
+  .a-valider .bas, .tache .bas2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  #t-rembourser .bas { grid-template-columns: 1fr; }
+  .tache b { font-size: 18px; font-weight: 600; }
+  .t-haut { display: flex; justify-content: space-between; gap: 12px; align-items: baseline; }
+  .refuser.confirmer { background: var(--absent-plein); border-color: var(--absent-plein); color: #fff; }
+  .motif { grid-column: 1 / -1; min-width: 0; width: 100%; height: 48px; padding: 0 14px; border: 1.5px solid var(--champ); border-radius: var(--r); background: var(--surface); font-size: 16px; }
   .en-attente > .bas { display: none; }
-  .annulable { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 0 14px 12px; padding: 10px 12px;
-    border-radius: 10px; background: #E6F4E2; color: #1F5A12; font-weight: 600; }
-  .annulable button { border: 0; background: none; color: #2E2BB8; font: 700 16px Inter, sans-serif; text-decoration: underline; cursor: pointer; padding: 6px; }
-  /* Fiche sponsor allégée */
-  .sp-contact { background: #fff; border-radius: 12px; border: 1px solid var(--bord); padding: 14px; display: flex; flex-direction: column; gap: 4px; }
-  .sp-contact b { font-size: 18px; }
-  .sp-contact p { margin: 0; color: #3E3D47; }
-  .sp-contact-actions { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 10px; margin-top: 8px; }
-  .sp-contact-actions a { height: 46px; display: flex; align-items: center; justify-content: center; text-decoration: none; font-size: 17px; border-radius: 12px; }
-  /* Aide */
-  .e4-aide { margin-left: auto; flex-shrink: 0; width: 38px; height: 38px; border-radius: 99px; border: 1.5px solid rgba(255, 255, 255, .6);
-    background: rgba(255, 255, 255, .12); color: #fff; font: 700 19px Inter, sans-serif; cursor: pointer; }
-  #aide { position: fixed; inset: 0; z-index: 60; background: rgba(8, 8, 30, .6); display: flex; align-items: flex-end; justify-content: center; }
-  #aide[hidden] { display: none; }
-  .aide-boite { width: 100%; max-width: 480px; background: #fff; border-radius: 22px 22px 0 0; padding: 22px 22px calc(22px + env(safe-area-inset-bottom));
-    display: flex; flex-direction: column; gap: 10px; }
-  .aide-boite h2 { margin: 0; font-size: 28px; }
-  .aide-boite p { margin: 0; font-size: 17px; line-height: 1.5; color: #2B2A33; }
-  .aide-boite .aide-num { font-size: 14px; color: #6B6A75; font-weight: 600; }
-  .aide-points { display: flex; gap: 6px; justify-content: center; margin: 8px 0; }
-  .aide-points span { width: 8px; height: 8px; border-radius: 99px; background: #D5D4E3; }
-  .aide-points span.actif { background: #2E2BB8; width: 22px; }
+  .annulable { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 50px; padding: 0 4px 0 14px; border-radius: var(--r); background: var(--present-fond); color: var(--present); font-weight: 600; }
+  .annulable button { min-height: 44px; padding: 0 12px; border: 0; background: none; color: var(--lien); font-weight: 700; text-decoration: underline; }
+  .bilan-total { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 20px; padding: 4px 0 8px; }
+  .bilan-total div { display: flex; flex-direction: column; }
+  .bilan-total span { font-weight: 600; font-size: 18px; font-variant-numeric: tabular-nums; }
+  .bilan-total .resultat { grid-column: 1 / -1; order: -1; }
+  .bilan-total .resultat span { font: 700 clamp(34px, 10.5vw, 44px)/1.1 var(--titre); letter-spacing: -.03em; }
+  .bilan-total .comparaison { grid-column: 1 / -1; font-size: 14px; color: var(--ardoise); }
+  .bilan { display: flex; flex-direction: column; gap: 3px; }
+  .l1 { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+  .note { font-size: 14px; color: var(--ardoise); }
+  .barre-cat { padding: 10px 0; display: flex; flex-direction: column; gap: 5px; }
+  .barre-cat .l1 span:first-child { font-weight: 500; }
+  .barre-cat .l1 span:last-child { font-weight: 600; font-variant-numeric: tabular-nums; }
+  .jauge { height: 6px; border-radius: 99px; background: var(--trait); overflow: hidden; }
+  .jauge i { display: block; height: 100%; border-radius: 99px; background: var(--lien); }
+  .b-export { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .encadre { display: flex; flex-direction: column; gap: 10px; padding: 16px; margin: 0 -8px; border: 1px solid var(--trait); border-radius: 16px; }
+  .encadre + .encadre { margin-top: 14px; }
+  .encadre h3 { font-size: 19px; }
+  .ca-ligne { display: flex; align-items: center; gap: 8px; padding: 6px 0; border-bottom: 1px solid var(--trait); }
+  .ca-ligne label { flex: 1; min-width: 0; font-weight: 500; overflow-wrap: anywhere; }
+  .ca-ligne input { width: 122px; flex-shrink: 0; text-align: right; }
+  .ca-ligne .icone-btn { margin-right: -10px; }
+  .ca-total { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding-top: 10px; }
+  .ca-total b { font: 700 26px/1.1 var(--titre); }
+  #rc-deja { color: var(--ambre); font-weight: 600; }
+  .deja-saisis { padding: 14px; border-radius: var(--r); background: var(--voile); font-size: 15px; line-height: 1.6; }
+  .deja-saisis b { font-weight: 600; }
+  .dep-ligne { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr) auto; gap: 8px; align-items: center; padding: 12px 0; border-bottom: 1px solid var(--trait); }
+  .dep-libelle { grid-column: 1 / -1; }
+  .ajout-ligne { display: flex; gap: 8px; margin-top: 8px; }
+  .ajout-ligne input { flex: 1; }
+  .ajout-ligne button { font-size: 16px; }
+  main.ajout .ajout-ligne { margin-top: -8px; }
+  .reglage .item { display: flex; align-items: center; gap: 2px; min-height: 54px; border-bottom: 1px solid var(--trait); }
+  .reglage .item span { flex: 1; min-width: 0; font-weight: 500; overflow-wrap: anywhere; }
+  .reglage .item input { flex: 1; }
+
+  /* ---------- Sponsors ---------- */
+  .rib { padding: 2px 16px; margin: 0 -8px; border: 1px solid var(--trait); border-radius: 16px; }
+  .rib > summary { justify-content: space-between; color: var(--encre); }
+  .rib-corps { display: flex; flex-direction: column; gap: 12px; padding: 2px 0 14px; }
+  #sp-rib-texte { overflow-wrap: anywhere; }
+  .rib-actions { display: grid; grid-template-columns: 1fr auto; gap: 10px; }
+  .rib-form { display: flex; flex-direction: column; gap: 6px; }
+  .rib-form .etiquette { margin-top: 8px; }
+  .rib-form .bouton { margin-top: 10px; }
+  .sp-carte { display: flex; flex-direction: column; gap: 4px; }
+  .etapes { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 5px; }
+  .etapes span { padding-top: 7px; border-top: 5px solid var(--trait); font-size: 13px; font-weight: 600; color: var(--ardoise); }
+  .etapes span.fait { border-color: var(--lien); color: var(--lien); }
+  .sp-contact { display: flex; flex-direction: column; gap: 2px; }
+  .sp-contact b { font-size: 18px; font-weight: 600; }
+  .sp-contact-actions { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 10px; margin-top: 10px; }
+  #form-sponsor { display: flex; flex-direction: column; gap: 20px; }
+
+  /* ---------- Membres ---------- */
+  .membre.off { opacity: .65; }
+  .avatar { width: 42px; height: 42px; flex-shrink: 0; border-radius: 99px; background: var(--teinte); color: var(--lien); display: grid; place-items: center; font-weight: 700; font-size: 15px; }
+
+  /* ---------- Sondages ---------- */
+  .sondage { display: flex; flex-direction: column; gap: 10px; padding: 18px 0; border-bottom: 1px solid var(--trait); }
+  #so-avoter .sondage { padding: 16px; margin: 0 -8px 10px; border: 0; border-radius: 16px; background: var(--teinte); }
+  .sondage h3 { font-size: 20px; }
+  .so-options { display: flex; flex-direction: column; gap: 8px; }
+  .so-option { position: relative; overflow: hidden; display: flex; align-items: center; gap: 10px; min-height: 50px; padding: 8px 14px; border: 1.5px solid var(--champ); border-radius: var(--r); background: var(--surface); text-align: left; }
+  .so-option[aria-checked="true"] { border-color: var(--lien); }
+  .so-option:disabled { opacity: 1; }
+  .so-barre { position: absolute; inset: 0 auto 0 0; background: var(--teinte); transition: width .3s; }
+  .so-marque, .so-texte, .so-pct { position: relative; }
+  .so-marque { width: 22px; height: 22px; flex-shrink: 0; border: 2px solid var(--ardoise); border-radius: 99px; background: var(--surface); }
+  .so-marque.carre { border-radius: 6px; }
+  .so-option[aria-checked="true"] .so-marque { border-color: var(--lien); background: var(--bleu); box-shadow: inset 0 0 0 3px var(--surface); }
+  .so-texte { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+  .so-pct { font-size: 14px; font-weight: 600; white-space: nowrap; }
+  #so-encours .so-voter { background: var(--surface); border: 1.5px solid var(--teinte-trait); color: var(--lien); font-size: 16px; }
+  .so-outils { display: flex; flex-wrap: wrap; gap: 0 20px; }
+  .so-choix-liste { display: flex; flex-direction: column; gap: 8px; }
+  .so-choix { display: flex; align-items: center; gap: 4px; }
+
+  /* ---------- Accueil : le prochain rendez-vous, puis tout le reste en tuiles ---------- */
+  .tete-logo { width: 58px; height: auto; flex-shrink: 0; margin-left: -4px; aspect-ratio: 403 / 302; }
+  #vue-accueil .tete { min-height: 72px; }
+  #vue-accueil .contenu { gap: 12px; }
+  #vue-accueil .section { margin-top: 4px; }
+  #ac-prochain .evt { margin: 0 -8px; padding: 18px 16px; border: 1px solid var(--trait); border-radius: 16px; }
+  #ac-prochain .evt.a-repondre { border-color: var(--teinte); }
+  .tuiles { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 6px -8px 0; }
+  .tuile-ac { min-height: 116px; padding: 14px 16px; border: 1px solid var(--trait); border-radius: 16px; background: var(--surface); text-align: left; display: flex; flex-direction: column; align-items: flex-start; }
+  .tuile-ac:active { background: var(--voile); }
+  .tuile-ac svg { width: 28px; height: 28px; color: var(--lien); margin-bottom: auto; }
+  .tuile-ac b { font: 700 19px/1.2 var(--titre); margin-top: 14px; }
+  .tuile-ac span { font-size: 14px; font-weight: 600; color: var(--lien); }
+  .tuile-ac.attend { background: var(--teinte); border-color: var(--teinte); }
+  @media (max-width: 479px) { .tuile-ac.large { grid-column: 1 / -1; min-height: 96px; } }
+  @media (min-width: 480px) { .tuiles { grid-template-columns: repeat(3, 1fr); } }
+
+  /* ---------- Feuilles (compte, aide), visionneuse, confirmation ---------- */
+  .feuille { position: fixed; inset: 0; z-index: 60; display: flex; align-items: flex-end; justify-content: center; background: rgba(22, 28, 54, .5); }
+  .feuille-boite { width: 100%; max-width: var(--largeur); max-height: 90vh; overflow: auto; display: flex; flex-direction: column; gap: 10px; padding: 24px 22px calc(22px + var(--bas)); border-radius: 20px 20px 0 0; background: var(--surface); }
+  .feuille h2 { font-size: 25px; }
+  .aide-num { font-size: 14px; font-weight: 600; color: var(--ardoise); }
+  #aide-texte { font-size: 17px; line-height: 1.5; }
+  .aide-points { display: flex; gap: 6px; margin: 8px 0; }
+  .aide-points span { width: 8px; height: 8px; border-radius: 99px; background: var(--trait); }
+  .aide-points .actif { width: 22px; background: var(--bleu); }
   .aide-actions { display: grid; grid-template-columns: 1fr 1.6fr; gap: 10px; }
-  .aide-actions button { height: 52px; font-size: 18px; }
-  .entete3, .entete { padding-top: max(10px, env(safe-area-inset-top)); }
+  .menu { display: flex; flex-direction: column; margin: 6px 0; }
+  .menu button { min-height: 56px; display: flex; align-items: center; gap: 14px; padding: 0; border: 0; border-bottom: 1px solid var(--trait); background: none; font-weight: 600; text-align: left; }
+  .menu button:last-child { border-bottom: 0; color: var(--absent); }
+  .visionneuse { position: fixed; inset: 0; z-index: 70; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: 16px; background: rgba(13, 17, 35, .94); }
+  .visionneuse img { max-width: 100%; max-height: 74vh; border-radius: 8px; background: #fff; }
+  .visionneuse a { color: #fff; font-weight: 600; padding: 10px; }
+  .visionneuse .fermer { min-height: 50px; padding: 0 28px; border: 0; border-radius: var(--r); background: #fff; color: #161C36; font-weight: 600; }
+  .visionneuse :focus-visible { outline-color: #fff; }
+  .v-nav { display: flex; align-items: center; gap: 18px; color: #fff; font-weight: 600; }
+  .v-nav button { width: 46px; height: 46px; padding: 0; border: 0; border-radius: 99px; background: #fff; color: #161C36; font-size: 26px; line-height: 1; }
+  #toast { position: fixed; z-index: 80; left: 50%; bottom: calc(var(--nav-h) + 20px + var(--bas)); transform: translate(-50%, 16px); width: max-content; max-width: calc(100% - 32px); padding: 12px 18px;
+    border-radius: var(--r); background: var(--toast); color: #fff; font-weight: 600; font-size: 15px; text-align: center; opacity: 0; pointer-events: none; transition: opacity .2s, transform .2s; }
+  #toast.visible { opacity: 1; transform: translate(-50%, 0); }
+  @media (min-width: 700px) { body { background: var(--voile); } .page { background: var(--surface); } }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; scroll-behavior: auto !important; } }
 </style>
 </head>
 <body>
@@ -725,20 +423,21 @@
     </form>
   </div>
 
-  <!-- ===================== CALENDRIER (bureau) ===================== -->
-  <div id="vue-calendrier" hidden>
-    <header class="entete4">
-      <div class="e4-haut">
-        <span class="e4-logo"><img data-logo alt=""></span>
-        <span class="e4-nom" data-nom></span>
-      </div>
-      <h1 class="e4-titre">Calendrier - <span data-espace></span></h1>
-    </header>
-    <div class="e4-actions">
-      <button type="button" class="e4-deconnexion" data-deconnexion>Déconnexion</button>
-      <button type="button" class="e4-ajouter flottant" id="btn-ajouter" aria-label="Ajouter un évènement" hidden><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
-    </div>
-    <main class="contenu avec-nav" style="padding-top:12px">
+  <!-- ===================== ACCUEIL ===================== -->
+  <div id="vue-accueil" hidden>
+    <header class="tete"><img class="tete-logo" data-logo alt=""><h1 id="ac-bonjour">Bonjour</h1><button type="button" class="avatar-btn" data-compte data-initiales aria-label="Mon compte" aria-haspopup="dialog"></button></header>
+    <main class="contenu avec-nav">
+      <div id="erreur-accueil" class="message erreur" role="alert" hidden></div>
+      <div class="section">Prochain rendez-vous</div>
+      <div id="ac-prochain"><p class="vide">Chargement…</p></div>
+      <nav class="tuiles" aria-label="Navigation">
+        <button type="button" class="tuile-ac" data-vue="vue-calendrier"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><b>Calendrier</b><span data-attend="calendrier" hidden></span></button>
+        <button type="button" class="tuile-ac" data-vue="vue-sondages"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1M8.5 10l1.5 1.5L13 8.5M8.5 16l1.5 1.5L13 14.5M15 10h1.5M15 16h1.5"/></svg><b>Sondages</b><span data-attend="sondages" hidden></span></button>
+        <button type="button" class="tuile-ac" data-vue="vue-factures" id="onglet-factures"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 2h12v20l-3-2-3 2-3-2-3 2z"/><path d="M9 7h6M9 11h6M9 15h4"/></svg><b>Factures</b><span data-attend="factures" hidden></span></button>
+        <button type="button" class="tuile-ac" data-vue="vue-sponsors"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1.1L12 21l7.8-7.5 1-1.1a5.5 5.5 0 0 0 0-7.8z"/></svg><b>Sponsors</b><span data-attend="sponsors" hidden></span></button>
+        <button type="button" class="tuile-ac" data-vue="vue-tresorerie" id="onglet-tresorerie" hidden><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="6" width="20" height="13" rx="2"/><path d="M2 10h20M6 15h4"/></svg><b>Trésorerie</b><span data-attend="tresorerie" hidden></span></button>
+        <button type="button" class="tuile-ac" data-vue="vue-membres" id="onglet-membres" hidden><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><circle cx="17" cy="9" r="2.5"/><path d="M16 14c2.8 0 5 2.2 5 5"/></svg><b>Membres</b><span data-attend="membres" hidden></span></button>
+      </nav>
       <section class="notif-invite" id="notif-invite" hidden aria-label="Notifications">
         <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg>
         <div class="notif-corps">
@@ -750,27 +449,29 @@
           </div>
         </div>
       </section>
+    </main>
+  </div>
+  <button type="button" id="accueil-retour" hidden></button>
+
+  <!-- ===================== CALENDRIER (bureau) ===================== -->
+  <div id="vue-calendrier" hidden>
+    <header class="tete sous"><button type="button" class="retour" data-retour="accueil-retour" aria-label="Retour à l’accueil"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><h1>Calendrier</h1></header>
+    <button type="button" class="flottant" id="btn-ajouter" aria-label="Ajouter un évènement" hidden><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+    <main class="contenu avec-nav">
       <div id="erreur-cal" class="message erreur" role="alert" hidden></div>
 
-      <div class="section" id="titre-terminees">Terminés</div>
-      <div id="liste-terminees" style="display:flex;flex-direction:column;gap:12px"></div>
-
-      <div class="section">À venir</div>
-      <div id="liste-avenir" style="display:flex;flex-direction:column;gap:12px">
-        <p class="vide">Chargement…</p>
-      </div>
+      <p class="resume" id="cal-resume" hidden></p>
+      <div id="liste-avenir"><p class="vide">Chargement…</p></div>
+      <details class="repli" id="titre-terminees" hidden>
+        <summary>Évènements passés</summary>
+        <div id="liste-terminees"></div>
+      </details>
     </main>
   </div>
 
   <!-- ===================== PAGE D'UN ÉVÈNEMENT ===================== -->
   <div id="vue-evenement" hidden>
-    <header class="entete4">
-      <div class="e4-haut">
-        <span class="e4-logo"><img data-logo alt=""></span>
-        <span class="e4-nom" data-nom></span>
-      </div>
-      <h1 class="e4-titre">Calendrier - <span data-espace></span></h1>
-    </header>
+    <header class="tete sous"><button type="button" class="retour" data-retour="evt-retour" aria-label="Retour"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><h1>Évènement</h1></header>
     <main class="contenu avec-nav">
       <div id="erreur-evt" class="message erreur" role="alert" hidden></div>
       <div class="evt-banniere">
@@ -783,21 +484,15 @@
       <section id="evt-cr" class="bloc" hidden></section>
       <section id="evt-taches" class="bloc" hidden></section>
       <button type="button" class="btn-ligne" id="evt-modifier" hidden>Modifier l’évènement</button>
-      <button type="button" class="secondaire" id="evt-retour">Retour au calendrier</button>
+      <button type="button" id="evt-retour" hidden>Retour au calendrier</button>
     </main>
   </div>
 
   <!-- ===================== SONDAGES ===================== -->
   <div id="vue-sondages" hidden>
-    <header class="entete4">
-      <div class="e4-haut">
-        <span class="e4-logo"><img data-logo alt=""></span>
-        <span class="e4-nom" data-nom></span>
-      </div>
-      <h1 class="e4-titre">Sondages - <span data-espace></span></h1>
-    </header>
+    <header class="tete sous"><button type="button" class="retour" data-retour="accueil-retour" aria-label="Retour à l’accueil"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><h1>Sondages</h1></header>
     <main class="contenu avec-nav">
-      <button type="button" class="btn-ligne" id="so-creer" hidden>
+      <button type="button" class="btn-ligne principal" id="so-creer" hidden>
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
         Créer un sondage
       </button>
@@ -813,13 +508,7 @@
 
   <!-- ===================== CRÉER UN SONDAGE (bureau) ===================== -->
   <div id="vue-sondage-creer" hidden>
-    <header class="entete4">
-      <div class="e4-haut">
-        <span class="e4-logo"><img data-logo alt=""></span>
-        <span class="e4-nom" data-nom></span>
-      </div>
-      <h1 class="e4-titre">Sondages - <span data-espace></span></h1>
-    </header>
+    <header class="tete sous"><button type="button" class="retour" data-retour="sc-annuler" aria-label="Retour"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><h1>Nouveau sondage</h1></header>
     <form class="ajout" id="form-sondage" novalidate>
       <div class="bloc">
         <label class="etiquette" for="sc-question">Question</label>
@@ -846,15 +535,8 @@
 
   <!-- ===================== AJOUT AU CALENDRIER ===================== -->
   <div id="vue-ajout" hidden>
-    <header class="entete4">
-      <div class="e4-haut">
-        <span class="e4-logo"><img data-logo alt=""></span>
-        <span class="e4-nom" data-nom></span>
-      </div>
-      <h1 class="e4-titre">Calendrier - <span data-espace></span></h1>
-    </header>
+    <header class="tete sous"><button type="button" class="retour" data-retour="btn-annuler" aria-label="Retour"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><h1><span id="titre-form-reu">Nouvel évènement</span></h1></header>
     <form class="ajout" id="form-reunion" novalidate>
-      <h2 class="titre-bloc spf-nom" id="titre-form-reu">Ajouter au calendrier</h2>
       <div class="ligne3">
         <div class="bloc"><label class="etiquette" for="r-date">Date</label><input id="r-date" class="saisie petite" type="date"></div>
         <div class="bloc"><label class="etiquette" for="r-heure">Heure</label><input id="r-heure" class="saisie petite" type="time"></div>
@@ -870,7 +552,7 @@
         <select class="saisie petite" id="r-tenues" aria-label="Reprendre une tenue déjà utilisée" hidden></select>
       </div>
       <div class="bloc">
-        <label class="etiquette" for="r-type">Membre concerné</label>
+        <label class="etiquette" for="r-type">Qui est concerné ?</label>
         <select class="saisie petite" id="r-type">
           <option value="Réunion bureau">Bureau seulement</option>
           <option value="Événement">Tous les membres</option>
@@ -888,24 +570,18 @@
         <button type="button" class="secondaire" id="btn-annuler">Annuler</button>
         <button type="submit" class="bouton" id="btn-creer">Enregistrer</button>
       </div>
-      <button type="button" class="secondaire" id="btn-supprimer-reu" style="color:#A3201C;border-color:#E9B9B5" hidden>Supprimer l’évènement</button>
+      <button type="button" class="secondaire danger-txt" id="btn-supprimer-reu" hidden>Supprimer l’évènement</button>
     </form>
   </div>
 
   <!-- ===================== FACTURES (bureau + membres) ===================== -->
   <div id="vue-factures" hidden>
-    <header class="entete4">
-      <div class="e4-haut">
-        <span class="e4-logo"><img data-logo alt=""></span>
-        <span class="e4-nom" data-nom></span>
-      </div>
-      <h1 class="e4-titre">Factures - <span data-espace></span></h1>
-    </header>
+    <header class="tete sous"><button type="button" class="retour" data-retour="accueil-retour" aria-label="Retour à l’accueil"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><h1>Factures</h1></header>
     <main class="contenu avec-nav">
-      <form id="form-facture" class="ajout" style="padding: 8px 0 0" novalidate>
+      <form id="form-facture" class="ajout" novalidate>
         <label class="ticket" for="f-ticket">
           <span class="icone" id="f-apercu">
-            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#2F7A1B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8a2 2 0 0 1 2-2h2l2-2h6l2 2h2a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><circle cx="12" cy="13" r="3.5"/></svg>
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8a2 2 0 0 1 2-2h2l2-2h6l2 2h2a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><circle cx="12" cy="13" r="3.5"/></svg>
           </span>
           <span>
             <strong id="f-ticket-titre">Photo du ticket</strong>
@@ -919,7 +595,7 @@
           <label class="etiquette" for="f-fournisseur">Magasin</label>
           <input id="f-fournisseur" class="saisie petite" type="text" placeholder="Ex. : Super U" maxlength="100">
         </div>
-        <div class="deux" style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+        <div class="deux-col">
           <div class="bloc">
             <label class="etiquette" for="f-montant">Montant</label>
             <input id="f-montant" class="saisie petite" type="text" inputmode="decimal" placeholder="0,00 €">
@@ -945,7 +621,7 @@
 
         <div id="erreur-facture" class="message erreur" role="alert" hidden></div>
         <div id="ok-facture" class="message info" role="status" hidden></div>
-        <button type="submit" class="bouton" id="btn-envoyer" style="font-size:24px">Envoyer à la trésorière</button>
+        <button type="submit" class="bouton" id="btn-envoyer">Envoyer à la trésorière</button>
       </form>
 
       <div class="section">Mes factures envoyées</div>
@@ -955,17 +631,15 @@
 
   <!-- ===================== TRÉSORERIE (trésorier + président) ===================== -->
   <div id="vue-tresorerie" hidden>
-    <header class="entete4">
-      <div class="e4-haut">
-        <span class="e4-logo"><img data-logo alt=""></span>
-        <span class="e4-nom" data-nom></span>
-      </div>
-      <h1 class="e4-titre">Trésorerie - <span data-espace></span></h1>
-    </header>
+    <header class="tete sous"><button type="button" class="retour" data-retour="accueil-retour" aria-label="Retour à l’accueil"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><h1>Trésorerie</h1></header>
     <main class="contenu avec-nav">
       <div id="erreur-tres" class="message erreur" role="alert" hidden></div>
 
-      <div class="section" style="margin-top:6px">À valider <span class="compteur" id="t-nb">0</span></div>
+      <button type="button" class="btn-ligne principal" id="t-recette" hidden>
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+        Saisir le chiffre d’affaires du jour
+      </button>
+      <div class="section">À valider <span class="compteur" id="t-nb">0</span></div>
       <div class="liste" id="t-attente"><p class="vide">Chargement…</p></div>
 
       <div id="t-bloc-rembourser" hidden>
@@ -980,10 +654,6 @@
       <div class="section">Bilan par manifestation</div>
       <div class="liste" id="t-bilans"><p class="vide">Chargement…</p></div>
 
-      <button type="button" class="btn-ligne" id="t-recette" hidden>
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
-        Saisir le chiffre d’affaires du jour
-      </button>
       <button type="button" class="btn-ligne" id="t-reglages">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg>
         Catégories et fêtes
@@ -993,31 +663,19 @@
 
   <!-- ===================== BILAN D'UNE FÊTE ===================== -->
   <div id="vue-bilan" hidden>
-    <header class="entete4">
-      <div class="e4-haut">
-        <span class="e4-logo"><img data-logo alt=""></span>
-        <span class="e4-nom" data-nom></span>
-      </div>
-      <h1 class="e4-titre">Trésorerie - <span data-espace></span></h1>
-    </header>
+    <header class="tete sous"><button type="button" class="retour" data-retour="b-retour" aria-label="Retour"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><h1><span id="b-titre">Bilan</span> <span class="b-annee" id="b-annee"></span></h1></header>
     <main class="contenu">
-      <h2 class="titre-bloc spf-nom"><span id="b-titre">Bilan</span> <span class="b-annee" id="b-annee"></span></h2>
       <div id="erreur-bilan" class="message erreur" role="alert" hidden></div>
       <section class="bilan-total" id="b-total" aria-live="polite"></section>
-      <p class="b-export-titre">Télécharger le bilan</p>
-      <div class="b-export">
-        <button type="button" class="secondaire" id="b-pdf" aria-label="Télécharger le bilan en PDF">En PDF</button>
-        <button type="button" class="secondaire" id="b-csv" aria-label="Télécharger le bilan en tableur">En tableur</button>
-      </div>
       <section class="encadre b-fond" id="b-fond">
         <h3>Fond de caisse</h3>
         <p class="aide" id="b-fond-texte">La somme de départ de la caisse est déduite des entrées.</p>
         <div class="b-fonds" id="b-fonds"></div>
         <div id="erreur-fond" class="message erreur" role="alert" hidden></div>
       </section>
-      <button type="button" class="btn-ligne" id="b-saisir">
+      <button type="button" class="btn-ligne principal" id="b-saisir">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
-        Saisir le chiffre d’affaires d’une journée
+        Saisir un chiffre d’affaires
       </button>
       <p class="vide" id="b-attente" hidden></p>
 
@@ -1031,21 +689,19 @@
       <div class="liste" id="b-categories"></div>
       <details class="detail-lignes"><summary id="b-sum-factures">Voir le détail des factures</summary><div class="liste" id="b-factures"></div></details>
 
-      <button type="button" class="secondaire" id="b-retour" style="margin-top:14px">Retour à la trésorerie</button>
+      <div class="section">Télécharger le bilan</div>
+      <div class="b-export">
+        <button type="button" class="secondaire" id="b-pdf" aria-label="Télécharger le bilan en PDF">En PDF</button>
+        <button type="button" class="secondaire" id="b-csv" aria-label="Télécharger le bilan en tableur">En tableur</button>
+      </div>
+      <button type="button" id="b-retour" hidden>Retour à la trésorerie</button>
     </main>
   </div>
 
   <!-- ===================== NOUVELLE RECETTE (trésorière) ===================== -->
   <div id="vue-recette" hidden>
-    <header class="entete4">
-      <div class="e4-haut">
-        <span class="e4-logo"><img data-logo alt=""></span>
-        <span class="e4-nom" data-nom></span>
-      </div>
-      <h1 class="e4-titre">Trésorerie - <span data-espace></span></h1>
-    </header>
+    <header class="tete sous"><button type="button" class="retour" data-retour="rc-annuler" aria-label="Retour"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><h1>Chiffre d’affaires</h1></header>
     <form class="ajout" id="form-recette" novalidate>
-      <h2 class="titre-bloc spf-nom">Chiffre d’affaires</h2>
       <div class="bloc">
         <span class="etiquette" id="lbl-rc-fete">Pour quelle fête ?</span>
         <div class="puces" id="rc-fetes" role="group" aria-labelledby="lbl-rc-fete"></div>
@@ -1096,15 +752,9 @@
 
   <!-- ===================== MEMBRES (président) ===================== -->
   <div id="vue-membres" hidden>
-    <header class="entete4">
-      <div class="e4-haut">
-        <span class="e4-logo"><img data-logo alt=""></span>
-        <span class="e4-nom" data-nom></span>
-      </div>
-      <h1 class="e4-titre">Membres - <span data-espace></span></h1>
-    </header>
+    <header class="tete sous"><button type="button" class="retour" data-retour="accueil-retour" aria-label="Retour"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><h1>Membres</h1></header>
     <main class="contenu avec-nav">
-      <button type="button" class="btn-ligne" id="m-ajouter">
+      <button type="button" class="btn-ligne principal" id="m-ajouter">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
         Ajouter un membre
       </button>
@@ -1115,15 +765,8 @@
 
   <!-- ===================== FICHE MEMBRE (président) ===================== -->
   <div id="vue-membre" hidden>
-    <header class="entete4">
-      <div class="e4-haut">
-        <span class="e4-logo"><img data-logo alt=""></span>
-        <span class="e4-nom" data-nom></span>
-      </div>
-      <h1 class="e4-titre">Membres - <span data-espace></span></h1>
-    </header>
+    <header class="tete sous"><button type="button" class="retour" data-retour="mf-annuler" aria-label="Retour"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><h1><span id="mf-titre">Nouveau membre</span></h1></header>
     <form class="ajout" id="form-membre" novalidate>
-      <h2 class="titre-bloc spf-nom" id="mf-titre">Nouveau membre</h2>
       <div class="bloc">
         <label class="etiquette" for="mf-nom">Nom</label>
         <input id="mf-nom" class="saisie petite" type="text" placeholder="Prénom Nom" maxlength="80">
@@ -1151,30 +794,21 @@
 
   <!-- ===================== SPONSORS ===================== -->
   <div id="vue-sponsors" hidden>
-    <header class="entete4">
-      <div class="e4-haut">
-        <span class="e4-logo"><img data-logo alt=""></span>
-        <span class="e4-nom" data-nom></span>
-      </div>
-      <h1 class="e4-titre">Sponsors - <span data-espace></span></h1>
-    </header>
+    <header class="tete sous"><button type="button" class="retour" data-retour="accueil-retour" aria-label="Retour à l’accueil"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><h1>Sponsors</h1></header>
     <main class="contenu avec-nav">
-      <button type="button" class="btn-ligne" id="sp-ajouter" hidden>
+      <button type="button" class="btn-ligne principal" id="sp-ajouter" hidden>
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
         Ajouter un sponsor
       </button>
       <div id="erreur-sp" class="message erreur" role="alert" hidden></div>
 
-      <section class="rib" id="sp-rib" hidden>
-        <div class="rib-haut">
-          <div>
-            <h3>RIB du comité</h3>
-            <p id="sp-rib-texte"></p>
-          </div>
-        </div>
+      <details class="rib repli" id="sp-rib" hidden>
+        <summary>RIB du comité</summary>
+        <div class="rib-corps">
+        <p id="sp-rib-texte"></p>
         <div class="rib-actions">
-          <button type="button" class="bouton petit" id="sp-rib-partager">Partager le RIB</button>
-          <button type="button" class="secondaire petit" id="sp-rib-copier">Copier</button>
+          <button type="button" class="bouton" id="sp-rib-partager">Partager le RIB</button>
+          <button type="button" class="secondaire" id="sp-rib-copier">Copier</button>
         </div>
         <button type="button" class="lien-noms" id="sp-rib-modifier" hidden>RIB et coordonnées du comité</button>
         <form id="form-comite" class="rib-form" hidden novalidate>
@@ -1195,7 +829,8 @@
           <div id="erreur-cm" class="message erreur" role="alert" hidden></div>
           <button type="submit" class="bouton" id="cm-enregistrer">Enregistrer</button>
         </form>
-      </section>
+        </div>
+      </details>
 
       <div id="sp-bloc-valider" hidden>
         <div class="section">Paiements à valider <span class="compteur" id="sp-nb-valider">0</span></div>
@@ -1214,20 +849,13 @@
 
   <!-- ===================== FICHE SPONSOR ===================== -->
   <div id="vue-sponsor" hidden>
-    <header class="entete4">
-      <div class="e4-haut">
-        <span class="e4-logo"><img data-logo alt=""></span>
-        <span class="e4-nom" data-nom></span>
-      </div>
-      <h1 class="e4-titre">Sponsors - <span data-espace></span></h1>
-    </header>
+    <header class="tete sous"><button type="button" class="retour" data-retour="spf-retour" aria-label="Retour"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><h1><span id="spf-titre">Sponsor</span></h1></header>
     <div class="ajout">
-      <h2 class="titre-bloc spf-nom" id="spf-titre">Sponsor</h2>
       <div class="etapes" id="spf-etapes" aria-label="Avancement"></div>
       <section class="sp-contact" id="spf-contact-carte" hidden></section>
       <div id="spf-paiement"></div>
 
-      <form id="form-sponsor" style="display:flex;flex-direction:column;gap:18px" novalidate>
+      <form id="form-sponsor" novalidate>
         <div class="bloc">
           <label class="etiquette" for="spf-entreprise">Entreprise</label>
           <input id="spf-entreprise" class="saisie petite" type="text" maxlength="100" placeholder="Nom de l’entreprise">
@@ -1236,7 +864,7 @@
           <label class="etiquette" for="spf-contact">Contact</label>
           <input id="spf-contact" class="saisie petite" type="text" maxlength="100" placeholder="Prénom Nom">
         </div>
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+        <div class="deux-col">
           <div class="bloc">
             <label class="etiquette" for="spf-tel">Téléphone</label>
             <input id="spf-tel" class="saisie petite" type="tel" maxlength="30">
@@ -1262,6 +890,7 @@
           <label class="etiquette" for="spf-notes">Notes</label>
           <textarea id="spf-notes" class="saisie" maxlength="1000" placeholder="Rendez-vous, relances…"></textarea>
         </div>
+        <button type="button" class="lien-noms" id="spf-tout" hidden>Modifier les coordonnées et le suivi</button>
         <div id="erreur-spf" class="message erreur" role="alert" hidden></div>
         <div class="actions">
           <button type="button" class="secondaire" id="spf-retour">Retour</button>
@@ -1274,18 +903,11 @@
 
   <!-- ===================== RÉGLAGES : CATÉGORIES ET FÊTES ===================== -->
   <div id="vue-listes" hidden>
-    <header class="entete4">
-      <div class="e4-haut">
-        <span class="e4-logo"><img data-logo alt=""></span>
-        <span class="e4-nom" data-nom></span>
-      </div>
-      <h1 class="e4-titre">Trésorerie - <span data-espace></span></h1>
-    </header>
+    <header class="tete sous"><button type="button" class="retour" data-retour="l-retour" aria-label="Retour"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><h1>Catégories et fêtes</h1></header>
     <main class="ajout">
-      <h2 class="titre-bloc spf-nom">Catégories et fêtes</h2>
       <div id="erreur-listes" class="message erreur" role="alert" hidden></div>
 
-      <div class="section" style="margin-top:0">Catégories des factures</div>
+      <div class="section">Catégories des factures</div>
       <div class="reglage" id="l-categories"></div>
       <form class="ajout-ligne" data-liste="categories">
         <input class="saisie petite" type="text" maxlength="40" placeholder="Nouvelle catégorie" aria-label="Nouvelle catégorie">
@@ -1307,7 +929,7 @@
       </form>
 
       <p class="vide" style="margin:0">Renommer met aussi à jour les factures, recettes et sponsors déjà saisis. Une catégorie ou une fête déjà utilisée ne peut pas être supprimée.</p>
-      <button type="button" class="secondaire" id="l-retour">Retour à la trésorerie</button>
+      <button type="button" id="l-retour" hidden>Retour à la trésorerie</button>
     </main>
   </div>
 
@@ -1323,33 +945,27 @@
     <button type="button" class="fermer" id="v-fermer">Fermer</button>
   </div>
 
-  <!-- Barre du bas -->
-  <nav class="nav" id="nav" aria-label="Navigation" hidden>
-    <button type="button" data-vue="vue-calendrier">
-      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>
-      Calendrier
-    </button>
-    <button type="button" data-vue="vue-sondages">
-      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1M8.5 10l1.5 1.5L13 8.5M8.5 16l1.5 1.5L13 14.5M15 10h1.5M15 16h1.5"/></svg>
-      Sondages
-    </button>
-    <button type="button" data-vue="vue-factures" id="onglet-factures">
-      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 2h12v20l-3-2-3 2-3-2-3 2z"/><path d="M9 7h6M9 11h6M9 15h4"/></svg>
-      Factures
-    </button>
-    <button type="button" data-vue="vue-sponsors">
-      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1.1L12 21l7.8-7.5 1-1.1a5.5 5.5 0 0 0 0-7.8z"/></svg>
-      <span id="lbl-nav-sponsors">Sponsors</span>
-    </button>
-    <button type="button" data-vue="vue-tresorerie" id="onglet-tresorerie" hidden>
-      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="6" width="20" height="13" rx="2"/><path d="M2 10h20M6 15h4"/></svg>
-      Trésorerie
-    </button>
-    <button type="button" data-vue="vue-membres" id="onglet-membres" hidden>
-      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><circle cx="17" cy="9" r="2.5"/><path d="M16 14c2.8 0 5 2.2 5 5"/></svg>
-      Membres
-    </button>
-  </nav>
+  <!-- Mon compte -->
+  <div class="feuille" id="compte" role="dialog" aria-modal="true" aria-labelledby="compte-nom" hidden>
+    <div class="feuille-boite">
+      <h2 id="compte-nom" data-nom></h2>
+      <p class="vide" data-role></p>
+      <div class="bloc">
+        <span class="etiquette" id="lbl-theme">Affichage</span>
+        <div class="theme-choix" role="radiogroup" aria-labelledby="lbl-theme">
+          <button type="button" role="radio" data-theme-choix="auto">Automatique</button>
+          <button type="button" role="radio" data-theme-choix="clair">Clair</button>
+          <button type="button" role="radio" data-theme-choix="sombre">Sombre</button>
+        </div>
+      </div>
+      <div class="menu">
+        <button type="button" id="compte-aide"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .8-1 1.7M12 17h.01"/></svg>Aide</button>
+        <button type="button" data-deconnexion><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4M10 8l-4 4 4 4M6 12h9"/></svg>Se déconnecter</button>
+      </div>
+      <button type="button" class="secondaire" id="compte-fermer">Fermer</button>
+    </div>
+  </div>
+
 </div>
 
 <script>
@@ -1446,18 +1062,66 @@
     clearTimeout(toastMinuteur); toastMinuteur = setTimeout(() => t.classList.remove('visible'), 2600);
   }
 
-  function montrer(vue) {
-    ['vue-connexion', 'vue-calendrier', 'vue-ajout', 'vue-factures', 'vue-tresorerie', 'vue-recette', 'vue-membres', 'vue-membre', 'vue-sponsors', 'vue-sponsor', 'vue-listes', 'vue-bilan', 'vue-evenement', 'vue-sondages', 'vue-sondage-creer'].forEach(id => $(id).hidden = id !== vue);
-    const avecNav = ['vue-calendrier', 'vue-factures', 'vue-tresorerie', 'vue-membres', 'vue-sponsors', 'vue-evenement', 'vue-sondages'].includes(vue);
-    $('nav').hidden = !avecNav;
-    document.querySelectorAll('.nav button').forEach(b => {
-      const actif = b.dataset.vue === vue || (vue === 'vue-evenement' && b.dataset.vue === 'vue-calendrier');
-      if (actif) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
+  // ---------- Accueil ----------
+  let vueCourante = 'vue-connexion', compteursData = null;
+  const erreurCal = (texte) => { message($('erreur-cal'), texte); message($('erreur-accueil'), texte); };
+  function dessinerAccueil() {
+    if (!session) return;
+    $('ac-bonjour').textContent = 'Bonjour ' + String(session.nom || '').split(' ')[0];
+    let aRepondre = 0;
+    if (calCache) {
+      aRepondre = calCache.aVenir.filter(r => !r.maReponse).length;
+      const z = $('ac-prochain'); z.innerHTML = '';
+      if (calCache.aVenir.length) z.appendChild(carte(calCache.aVenir[0], false));
+      else { const p = document.createElement('p'); p.className = 'vide'; p.textContent = 'Aucun évènement prévu pour l’instant.'; z.appendChild(p); }
+    }
+    const c = compteursData || {};
+    const sond = sondData ? sondData.sondages.filter(x => !x.clos && !x.mesChoix.length).length : (c.sondages || 0);
+    const taches = Math.max(0, (c.calendrier || 0) - aRepondre);
+    const textes = {
+      calendrier: aRepondre ? aRepondre + (aRepondre > 1 ? ' réponses à donner' : ' réponse à donner') : taches ? taches + (taches > 1 ? ' tâches pour toi' : ' tâche pour toi') : '',
+      sondages: sond ? sond + ' à voter' : '',
+      tresorerie: c.tresorerie ? c.tresorerie + ' à traiter' : '',
+      sponsors: c.sponsors ? c.sponsors + ' à traiter' : ''
+    };
+    document.querySelectorAll('[data-attend]').forEach(e => {
+      const t = textes[e.dataset.attend] || '';
+      e.textContent = t; e.hidden = !t; e.parentElement.classList.toggle('attend', !!t);
     });
+    const visibles = [...document.querySelectorAll('.tuile-ac')].filter(b => !b.hidden);   // nombre impair : la dernière prend la largeur
+    visibles.forEach((b, i) => b.classList.toggle('large', visibles.length % 2 === 1 && i === visibles.length - 1));
+  }
+
+  // Bouton « retour » du téléphone : il remonte d'une page au lieu de fermer l'appli
+  let gardeRetour = false, ignorerRetour = false;
+  function suivreRetour(vue) {
+    if (DANS_GOOGLE) return;
+    const racine = vue === 'vue-accueil' || vue === 'vue-connexion';
+    try {
+      if (!racine && !gardeRetour) { history.pushState({ festivites: 1 }, ''); gardeRetour = true; }
+      else if (racine && gardeRetour) { gardeRetour = false; ignorerRetour = true; history.back(); }
+    } catch (e) { /* navigateur sans historique : la flèche du bandeau suffit */ }
+  }
+  window.addEventListener('popstate', () => {
+    if (ignorerRetour) { ignorerRetour = false; return; }
+    if (!gardeRetour) return;
+    gardeRetour = false;
+    if (!$('visionneuse').hidden) { fermerVisionneuse(); suivreRetour(vueCourante); return; }
+    const b = document.querySelector('#' + vueCourante + ' [data-retour]');
+    if (b) b.click();
+    suivreRetour(vueCourante);
+  });
+
+  function montrer(vue) {
+    ['vue-connexion', 'vue-accueil', 'vue-calendrier', 'vue-ajout', 'vue-factures', 'vue-tresorerie', 'vue-recette', 'vue-membres', 'vue-membre', 'vue-sponsors', 'vue-sponsor', 'vue-listes', 'vue-bilan', 'vue-evenement', 'vue-sondages', 'vue-sondage-creer'].forEach(id => $(id).hidden = id !== vue);
+    vueCourante = vue;
+    if (vue === 'vue-accueil') dessinerAccueil();
+    suivreRetour(vue);
     window.scrollTo(0, 0);
   }
 
-  document.querySelectorAll('.nav button').forEach(b => b.addEventListener('click', () => {
+  document.querySelectorAll('[data-vue]').forEach(b => b.addEventListener('click', () => {
+    $('compte').hidden = true;
     setTimeout(() => majCompteurs(), 1500);
     montrer(b.dataset.vue);
     if (b.dataset.vue === 'vue-calendrier') chargerCalendrier();
@@ -1474,9 +1138,9 @@
     if (espaceOuvert && session && session.role === s.role && session.nom === s.nom) {
       // Déjà affiché (depuis la mémoire) : on remplace par les données fraîches sans changer de page.
       session = s;
-      if (accueil.reunions) { calCache = accueil.reunions; if (!$('vue-calendrier').hidden) afficherCalendrier(calCache); }
+      if (accueil.reunions) { calCache = accueil.reunions; afficherCalendrier(calCache); }
       if (accueil.tresorerie) { tresCache = accueil.tresorerie; if (!$('vue-tresorerie').hidden) afficherTresorerie(tresCache); }
-      message($('erreur-cal'), '');
+      erreurCal('');
       lancerPrechargement();
       return;
     }
@@ -1486,33 +1150,30 @@
     document.querySelectorAll('[data-nom]').forEach(e => { e.textContent = s.nom; });
     const initiales = String(s.nom || '').trim().split(/\s+/).map(x => x[0] || '').join('').slice(0, 2).toUpperCase();
     document.querySelectorAll('[data-initiales]').forEach(e => { e.textContent = initiales; });
-    const espace = s.role === 'Membre' ? 'Espace membre' : 'Espace Bureau';   // deux espaces seulement
-    document.querySelectorAll('[data-espace]').forEach(e => { e.textContent = espace; });
+    document.querySelectorAll('[data-role]').forEach(e => { e.textContent = s.role; });
     $('onglet-factures').hidden = s.role === 'Membre';
     setTimeout(() => { demarrerNotifications(s); demarrerCompteurs(); }, 300);
-    $('lbl-nav-sponsors').textContent = 'Sponsors';
     $('btn-ajouter').hidden = true;
     $('onglet-tresorerie').hidden = !s.voitChiffres;
     $('onglet-membres').hidden = !['Président', 'Vice-président'].includes(s.role);
     $('t-recette').hidden = s.role !== 'Trésorier';
     $('b-saisir').hidden = s.role !== 'Trésorier';
-    // Tout le monde arrive sur le calendrier ; la trésorerie reste dans la barre du bas.
-    montrer('vue-calendrier');
+    montrer('vue-accueil');
     chargerCalendrier(accueil.reunions);
     if (!depuisMemo) lancerPrechargement();
     if (!souvenir('accueil-vu-' + (s.identifiant || ''))) setTimeout(() => ouvrirAide(true), 600);
   }
 
-  // ---------- Aide : 3 écrans au premier lancement, puis le bouton « ? » ----------
+  // ---------- Aide : 3 écrans au premier lancement, puis « Mon compte > Aide » ----------
   function pagesAide() {
     const r = session ? session.role : 'Membre', bureau = r !== 'Membre', prenom = session ? session.nom.split(' ')[0] : '';
     const p = [
       ['Bienvenue ' + prenom + ' !', 'Tout le comité est ici : le calendrier, les sondages et ' + (bureau ? 'les sponsors, les factures et les tâches.' : 'tes sponsors.')],
-      ['Réponds en un geste', 'Sur le calendrier, touche « Présent » directement sur la carte. Pour une absence, indique juste le motif. Touche une carte pour voir les détails, les présents et tes tâches.'],
-      ['Ne rate rien', 'Active les notifications : tu es prévenu des nouveaux évènements, sondages et tâches, et la veille de chaque évènement. Les pastilles rouges en bas montrent ce qui t’attend.']
+      ['Réponds en un geste', 'Sur l’accueil ou le calendrier, touche « Présent » directement sur la carte. Pour une absence, indique juste le motif. Touche une carte pour voir les détails, les présents et tes tâches.'],
+      ['Ne rate rien', 'Active les notifications : tu es prévenu des nouveaux évènements, sondages et tâches, et la veille de chaque évènement. Sur l’accueil, les tuiles en bleu clair montrent ce qui t’attend.']
     ];
     if (r === 'Trésorier') p.push(['Trésorerie', 'Valide les factures en un geste, saisis le chiffre d’affaires de chaque service, et suis le bilan de chaque fête.']);
-    else if (bureau) p.push(['Pour le bureau', 'Le bouton + crée un évènement. Les factures se déposent dans l’onglet Factures avec la photo du ticket.']);
+    else if (bureau) p.push(['Pour le bureau', 'Dans le calendrier, le bouton + crée un évènement. Les factures se déposent dans Factures avec la photo du ticket.']);
     return p;
   }
   function ouvrirAide(premiereFois) {
@@ -1520,9 +1181,9 @@
     let i = 0;
     let fond = $('aide');
     if (!fond) {
-      fond = document.createElement('div'); fond.id = 'aide'; fond.setAttribute('role', 'dialog'); fond.setAttribute('aria-modal', 'true');
+      fond = document.createElement('div'); fond.id = 'aide'; fond.className = 'feuille'; fond.setAttribute('role', 'dialog'); fond.setAttribute('aria-modal', 'true');
       fond.setAttribute('aria-labelledby', 'aide-titre');
-      fond.innerHTML = '<div class="aide-boite"><p class="aide-num" id="aide-num"></p><h2 id="aide-titre"></h2><p id="aide-texte"></p>' +
+      fond.innerHTML = '<div class="feuille-boite"><p class="aide-num" id="aide-num"></p><h2 id="aide-titre"></h2><p id="aide-texte"></p>' +
         '<div class="aide-points" id="aide-points"></div><div class="aide-actions"><button type="button" class="secondaire" id="aide-passer">Passer</button>' +
         '<button type="button" class="bouton" id="aide-suivant">Suivant</button></div></div>';
       document.body.appendChild(fond);
@@ -1539,12 +1200,25 @@
     $('aide-passer').onclick = fermer;
     fond.hidden = false; dessiner(); $('aide-suivant').focus();
   }
-  // Bouton « ? » dans tous les bandeaux
-  document.querySelectorAll('.e4-haut').forEach(haut => {
-    const b = document.createElement('button'); b.type = 'button'; b.className = 'e4-aide'; b.textContent = '?';
-    b.setAttribute('aria-label', 'Aide'); b.addEventListener('click', () => ouvrirAide(false));
-    haut.appendChild(b);
-  });
+  // Bandeau : flèche de retour et menu « Mon compte »
+  document.querySelectorAll('[data-retour]').forEach(b => b.addEventListener('click', () => $(b.dataset.retour).click()));
+  // Affichage clair / sombre : gardé sur ce téléphone
+  function majTheme() { const t = appliquerTheme(); document.querySelectorAll('[data-theme-choix]').forEach(b => b.setAttribute('aria-checked', String(b.dataset.themeChoix === t))); }
+  document.querySelectorAll('[data-theme-choix]').forEach(b => b.addEventListener('click', () => {
+    window.themeChoisi = b.dataset.themeChoix;
+    try { localStorage.setItem('festivites-theme', window.themeChoisi); } catch (e) {}
+    majTheme();
+  }));
+  try { matchMedia('(prefers-color-scheme: dark)').addEventListener('change', majTheme); } catch (e) {}
+  majTheme();
+  let compteOuvreur = null;
+  function fermerCompte() { $('compte').hidden = true; if (compteOuvreur) compteOuvreur.focus(); }
+  document.querySelectorAll('[data-compte]').forEach(b => b.addEventListener('click', () => { compteOuvreur = b; $('compte').hidden = false; $('compte-fermer').focus(); }));
+  $('compte-fermer').addEventListener('click', fermerCompte);
+  $('compte').addEventListener('click', (e) => { if (e.target === $('compte')) fermerCompte(); });
+  $('compte').addEventListener('keydown', (e) => { if (e.key === 'Escape') fermerCompte(); });
+  $('compte-aide').addEventListener('click', () => { $('compte').hidden = true; ouvrirAide(false); });
+  $('accueil-retour').addEventListener('click', () => { montrer('vue-accueil'); majCompteurs(); });
 
   // ---------- Préchargement : les autres pages sont prêtes avant qu'on les ouvre ----------
   let prechargeEnCours = false, dernierPrecharge = 0;
@@ -1558,6 +1232,7 @@
       if (p.sponsors) spData = p.sponsors;
       if (p.mesFactures) mesFacturesCache = p.mesFactures;
       if (p.referentiels && !ref) ref = p.referentiels;
+      dessinerAccueil();
       sauverMemo();
     } catch (e) { /* pas grave : chaque page se chargera normalement */ }
     finally { prechargeEnCours = false; }
@@ -1565,7 +1240,7 @@
   // Quand on revient sur l'appli après un moment, on remet tout à jour en arrière-plan.
   document.addEventListener('visibilitychange', () => {
     if (document.visibilityState !== 'visible' || !session || Date.now() - dernierPrecharge < 60000) return;
-    if (!$('vue-calendrier').hidden) chargerCalendrier();
+    if (!$('vue-calendrier').hidden || !$('vue-accueil').hidden) chargerCalendrier();
     lancerPrechargement();
   });
 
@@ -1608,8 +1283,9 @@
   document.querySelectorAll('[data-deconnexion]').forEach(b => b.addEventListener('click', () => {
     const j = lireJeton();
     try { if (osPret) OneSignalDeferred.push((OS) => OS.logout()); } catch (e) {}
-    clearInterval(compteursMinuteur);
+    clearInterval(compteursMinuteur); compteursData = null;
     if ('clearAppBadge' in navigator) navigator.clearAppBadge().catch(() => {});
+    $('compte').hidden = true;
     effacerMemo(); espaceOuvert = false; detailsCache = {};
     oublierJeton(); session = null; ref = null; calCache = null; tresCache = null; mesFacturesCache = null; refFactureAJour = false; feteFiltre = ''; spData = null; spFiltre = 'tous'; sondData = null;
     if (j) serveur('deconnexion', j).catch(() => {});
@@ -1625,19 +1301,23 @@
     tenuesConnues = data.tenues || [];
     afficherListe($('liste-terminees'), data.terminees, true);
     afficherListe($('liste-avenir'), data.aVenir, false);
-    $('titre-terminees').hidden = $('liste-terminees').hidden = data.terminees.length === 0;
+    $('titre-terminees').hidden = data.terminees.length === 0;
+    const n = data.aVenir.filter(r => !r.maReponse).length;
+    $('cal-resume').hidden = !data.aVenir.length;
+    $('cal-resume').textContent = n ? (n > 1 ? n + ' évènements attendent ta réponse.' : '1 évènement attend ta réponse.') : 'Tu as répondu à tout.';
+    dessinerAccueil();
   }
 
   /** pre = données déjà reçues (connexion) ; sinon on affiche la mémoire puis on recharge. */
   async function chargerCalendrier(pre) {
-    message($('erreur-cal'), '');
+    erreurCal('');
     if (pre) { calCache = pre; afficherCalendrier(pre); return; }
     if (calCache) afficherCalendrier(calCache);
     try {
       calCache = await serveur('listerReunions', lireJeton());
       afficherCalendrier(calCache);
     } catch (err) {
-      if (!sessionPerdue(err)) message($('erreur-cal'), texteErreur(err));
+      if (!sessionPerdue(err)) erreurCal(texteErreur(err));
     }
   }
 
@@ -1647,7 +1327,7 @@
     if (!reunions.length) {
       const p = document.createElement('p');
       p.className = 'vide';
-      p.textContent = passees ? '' : 'Aucune réunion prévue pour l’instant.';
+      p.textContent = passees ? '' : 'Aucun évènement prévu pour l’instant.';
       conteneur.appendChild(p);
       return;
     }
@@ -1672,52 +1352,35 @@
     // Une carte « bouton » qui peut contenir les boutons Présent / Absent
     const c = document.createElement('div');
     c.setAttribute('role', 'button'); c.tabIndex = 0;
-    c.className = 'carte3' + (r.type === 'Réunion bureau' ? ' bureau' : '') + (passee ? ' passee' : '');
+    c.className = 'evt' + (passee ? ' passee' : r.maReponse ? '' : ' a-repondre');
+    const ajouter = (parent, tag, cls, texte) => { const e = document.createElement(tag); e.className = cls; e.textContent = texte; parent.appendChild(e); return e; };
+    const pluriel = (n, un, plusieurs) => n + ' ' + (n > 1 ? plusieurs : un);
     const [js, jn, mo] = String(r.jour || '').split(' ');
-    const date = document.createElement('div'); date.className = 'c3-date';
-    [js, jn, mo].forEach(t => { const s = document.createElement('span'); s.textContent = t || ''; date.appendChild(s); });
-    const h = document.createElement('span'); h.className = 'h'; h.textContent = r.heure; date.appendChild(h);
+    const date = document.createElement('div'); date.className = 'e-date';
+    ajouter(date, 'span', '', js || ''); ajouter(date, 'b', '', jn || ''); ajouter(date, 'span', '', mo || '');
 
-    const corps = document.createElement('div'); corps.className = 'c3-corps';
-    const h3 = document.createElement('h3'); h3.textContent = r.titre;
-    if (r.type === 'Réunion bureau') { const t = document.createElement('span'); t.className = 'c3-tag'; t.textContent = 'Bureau'; h3.appendChild(t); }
-    corps.appendChild(h3);
+    const corps = document.createElement('div'); corps.className = 'e-corps';
+    const h3 = ajouter(corps, 'h3', '', r.titre);
+    if (r.type === 'Réunion bureau') ajouter(h3, 'span', 'c3-tag', 'Bureau');
+    ajouter(corps, 'div', 'e-infos', [r.heure, r.lieu].filter(Boolean).join(', '));
     if (!passee) {
+      if (r.tenue) ajouter(corps, 'div', 'e-infos', 'Tenue : ' + r.tenue);
+      const suivi = [pluriel(r.nbPresents, 'présent', 'présents')];
+      if (Array.isArray(r.sansReponse)) suivi.push(pluriel(r.nbAbsents || 0, 'absent', 'absents'), r.sansReponse.length + ' sans réponse');
+      ajouter(corps, 'div', 'e-suivi', suivi.join(', '));
+      if (r.tachesRestantes) ajouter(corps, 'div', 'e-taches', pluriel(r.tachesRestantes, 'tâche à faire', 'tâches à faire'));
       if (r.maReponse) corps.appendChild(puceReponse(r.maReponse));
       else {
         // Pas encore répondu : on répond directement depuis le calendrier
-        const rep = document.createElement('div'); rep.className = 'c3-rep';
-        const bp = document.createElement('button'); bp.type = 'button'; bp.className = 'c3-rep-oui'; bp.textContent = 'Présent';
-        bp.setAttribute('aria-label', 'Présent à ' + r.titre);
-        const ba = document.createElement('button'); ba.type = 'button'; ba.className = 'c3-rep-non'; ba.textContent = 'Absent';
-        ba.setAttribute('aria-label', 'Absent à ' + r.titre);
+        const rep = document.createElement('div'); rep.className = 'e-rep';
+        const bp = ajouter(rep, 'button', 'e-oui', 'Présent'); bp.type = 'button'; bp.setAttribute('aria-label', 'Présent à ' + r.titre);
+        const ba = ajouter(rep, 'button', 'e-non', 'Absent'); ba.type = 'button'; ba.setAttribute('aria-label', 'Absent à ' + r.titre);
         bp.addEventListener('click', (e) => { e.stopPropagation(); repondreDepuisCalendrier(r); });
         ba.addEventListener('click', (e) => {
           e.stopPropagation(); ouvrirEvenement(r);
           setTimeout(() => { const b = document.querySelector('#vue-evenement .rep2.absent'); if (b) b.click(); }, 50);   // le motif se saisit sur la page
         });
-        rep.append(bp, ba); corps.appendChild(rep);
-      }
-      const inf = document.createElement('div'); inf.className = 'c3-infos';
-      if (r.tenue) { const t = document.createElement('div'); t.textContent = r.tenue; inf.appendChild(t); }
-      if (r.lieu) { const l = document.createElement('div'); l.textContent = r.lieu; inf.appendChild(l); }
-      corps.appendChild(inf);
-      if (Array.isArray(r.sansReponse)) {
-        // Bureau : présents, absents, sans réponse, et tâches restantes
-        const sv = document.createElement('div'); sv.className = 'c3-suivi';
-        [['ok', '✓', r.nbPresents, 'présents'], ['ko', '✗', r.nbAbsents || 0, 'absents'], ['att', '?', r.sansReponse.length, 'sans réponse']].forEach(([c, ic, n, lib]) => {
-          const s = document.createElement('span'); s.className = 'sv ' + c; s.title = n + ' ' + lib;
-          const i = document.createElement('b'); i.textContent = ic; s.append(i, document.createTextNode(' ' + n)); sv.appendChild(s);
-        });
-        if (r.tachesRestantes) {
-          const t = document.createElement('span'); t.className = 'sv taches';
-          t.textContent = r.tachesRestantes + (r.tachesRestantes > 1 ? ' tâches à faire' : ' tâche à faire'); sv.appendChild(t);
-        }
-        corps.appendChild(sv);
-      } else {
-        const nb = document.createElement('span'); nb.className = 'c3-nb';
-        nb.innerHTML = ICONE_GROUPE + '<span></span>'; nb.lastChild.textContent = r.nbPresents;
-        corps.appendChild(nb);
+        corps.appendChild(rep);
       }
     }
     c.append(date, corps);
@@ -1738,12 +1401,12 @@
     try { await serveur('repondreReunion', lireJeton(), r.id, 'Présent', ''); }
     catch (e) {
       Object.assign(r, avant); majCalendrierDepuis(r); if (calCache) afficherCalendrier(calCache);
-      if (!sessionPerdue(e)) message($('erreur-cal'), 'Ta réponse n’a pas été enregistrée : ' + texteErreur(e));
+      if (!sessionPerdue(e)) erreurCal('Ta réponse n’a pas été enregistrée : ' + texteErreur(e));
     }
   }
 
   // ---------- Page d'un évènement ----------
-  let evt = null, evtDetail = null, evtCROuvert = false;
+  let evt = null, evtDetail = null, evtCROuvert = false, evtOrigine = 'vue-calendrier';
   let detailsCache = {};   // détail de chaque évènement déjà vu ou préchargé
 
   /** Met à jour ma réponse et les compteurs, sans attendre le serveur. */
@@ -1769,6 +1432,7 @@
 
   function ouvrirEvenement(r) {
     evt = r; evtDetail = detailsCache[r.id] || null; evtCROuvert = false;
+    evtOrigine = vueCourante === 'vue-accueil' ? 'vue-accueil' : 'vue-calendrier';
     if (evtDetail) evtDetail.reunion = r;
     message($('erreur-evt'), '');
     dessinerEvenement();
@@ -1788,7 +1452,7 @@
       if (!sessionPerdue(err)) message($('erreur-evt'), texteErreur(err));
     }
   }
-  $('evt-retour').addEventListener('click', () => { montrer('vue-calendrier'); chargerCalendrier(); });
+  $('evt-retour').addEventListener('click', () => { montrer(evtOrigine); chargerCalendrier(); });
 
   function dessinerEvenement() {
     const r = evt, d = evtDetail;
@@ -1822,8 +1486,7 @@
     const champ = document.createElement('input'); champ.id = 'evt-motif'; champ.className = 'saisie petite'; champ.maxLength = 200;
     champ.placeholder = 'Ex. : travail, déplacement…'; champ.value = r.monMotif || '';
     const err = document.createElement('div'); err.className = 'message erreur'; err.setAttribute('role', 'alert'); err.hidden = true;
-    const valider = document.createElement('button'); valider.type = 'button'; valider.className = 'rep2'; valider.textContent = 'Valider l’absence';
-    valider.style.cssText = 'background:var(--absent);border-color:var(--absent);color:#fff';
+    const valider = document.createElement('button'); valider.type = 'button'; valider.className = 'rep2 confirme'; valider.textContent = 'Valider l’absence';
     zone.append(lab, champ, err, valider);
     p.appendChild(zone);
 
@@ -2036,7 +1699,9 @@
         try { await serveur('ajouterTache', lireJeton(), r.id, { titre: ti.value.trim(), responsable: sel.value, dateLimite: dt.value }); chargerDetailEvt(); }
         catch (e) { b.disabled = false; if (!sessionPerdue(e)) message(e2, texteErreur(e)); }
       });
-      boite.appendChild(f);
+      const repli = document.createElement('details'); repli.className = 'repli';
+      const som = document.createElement('summary'); som.textContent = 'Ajouter une tâche'; repli.append(som, f);
+      boite.appendChild(repli);
       }
       ta.appendChild(boite);
     }
@@ -2089,7 +1754,7 @@
       $('r-heure').value = souvenir('derniere-heure') || '19:00';
       $('r-lieu').value = souvenir('dernier-lieu');
     }
-    $('titre-form-reu').textContent = reunionEditee ? 'Modifier l’évènement' : 'Ajouter au calendrier';
+    $('titre-form-reu').textContent = reunionEditee ? 'Modifier l’évènement' : 'Nouvel évènement';
     $('btn-creer').textContent = 'Enregistrer';
     const sup = $('btn-supprimer-reu');
     sup.hidden = !reunionEditee; sup.dataset.confirmer = ''; sup.textContent = 'Supprimer l’évènement';
@@ -2397,7 +2062,7 @@
         }));
         bas.appendChild(ok); c.appendChild(bas);
       } else {
-        const info = document.createElement('small'); info.style.cssText = 'display:block;padding:0 14px 12px';
+        const info = document.createElement('small'); 
         info.textContent = 'La trésorière marquera le remboursement.'; c.appendChild(info);
       }
       zone.appendChild(c);
@@ -2449,17 +2114,10 @@
       const c = document.createElement('button'); c.type = 'button'; c.className = 'bilan';
       const l1 = document.createElement('div'); l1.className = 'l1';
       const n = document.createElement('b'); n.textContent = b.fete;
-      const r = document.createElement('span'); r.style.cssText = 'font-family:var(--serif);font-size:20px';
-      r.className = b.resultat >= 0 ? 'plus-v' : 'moins-r'; r.textContent = signe(b.resultat);
+      const r = document.createElement('span'); r.className = 'plus ' + (b.resultat >= 0 ? 'plus-v' : 'moins-r'); r.textContent = signe(b.resultat);
       l1.append(n, r);
-      const ch = document.createElement('div'); ch.className = 'chiffres';
-      [['Entrées', '+ ' + euros(b.entrees), 'plus-v'], ['Sorties', '− ' + euros(b.sorties), 'moins-r'], ['Résultat', signe(b.resultat), b.resultat >= 0 ? 'plus-v' : 'moins-r']]
-        .forEach(([lib, val, cls]) => {
-          const d = document.createElement('div');
-          const s = document.createElement('small'); s.textContent = lib;
-          const v = document.createElement('span'); v.className = cls; v.textContent = val;
-          d.append(s, v); ch.appendChild(d);
-        });
+      const ch = document.createElement('span'); ch.className = 'note';
+      ch.textContent = 'Entrées ' + euros(b.entrees) + ', sorties ' + euros(b.sorties);
       c.append(l1, ch);
       if (b.precedent) {
         const cmp = document.createElement('span'); cmp.className = 'note comparaison-note';
@@ -2637,7 +2295,7 @@
     // Seule la trésorière a les boutons ; le président voit la liste sans pouvoir valider.
     if (!session || session.role !== 'Trésorier') {
       const info = document.createElement('small');
-      info.style.cssText = 'display:block;padding:0 14px 12px';
+      
       info.textContent = 'En attente de validation par la trésorière.';
       c.append(haut, info);
       return c;
@@ -3122,9 +2780,8 @@
 
   function carteValiderSponsor(x) {
     const c = el('article', 'tache');
-    const l1 = el('div', 'l1'); l1.style.cssText = 'display:flex;justify-content:space-between;gap:10px';
-    l1.append(el('b', '', x.entreprise), el('span', 'm', euros(x.montantRecu)));
-    l1.lastChild.style.cssText = 'font-family:var(--serif);font-size:20px';
+    const l1 = el('div', 't-haut');
+    l1.append(el('b', '', x.entreprise), el('span', 't-montant', euros(x.montantRecu)));
     c.append(l1, el('small', '', x.mode + (x.numeroCheque ? ' n° ' + x.numeroCheque : '') + ' · reçu le ' + x.dateRecu +
       ' par ' + x.suiviPar));
     const bas = el('div', 'bas2');
@@ -3144,7 +2801,7 @@
     bas.append(ok, non, motif);
     c.appendChild(bas);
     if (spData.droits.facture) {
-      const f = el('button', 'lien-noms', x.facture ? 'Facture ' + x.factureNum + ' faite · ouvrir la fiche' : 'Faire la facture →'); f.type = 'button';
+      const f = el('button', 'lien-noms', x.facture ? 'Facture ' + x.factureNum + ' faite · ouvrir la fiche' : 'Faire la facture'); f.type = 'button';
       f.addEventListener('click', () => ouvrirSponsor(x));
       c.appendChild(f);
     }
@@ -3232,19 +2889,24 @@
     et.hidden = !x || x.statut === 'Pas intéressé';
 
     // Membre : coordonnées en lecture avec Appeler / E-mail, et seulement le statut et les notes à remplir
-    const simple = !!x && !d.droits.creer;
-    ['spf-entreprise', 'spf-contact'].forEach(id => $(id).closest('.bloc').hidden = simple);
-    $('spf-tel').closest('.bloc').parentElement.hidden = simple;
-    $('spf-bloc-suivi').hidden = simple;
-    if (simple) $('spf-bloc-montant').hidden = true;
+    const simple = !!x;
+    const replier = (oui) => {
+      ['spf-entreprise', 'spf-contact'].forEach(id => $(id).closest('.bloc').hidden = oui);
+      $('spf-tel').closest('.bloc').parentElement.hidden = oui;
+      $('spf-bloc-suivi').hidden = oui;
+      $('spf-bloc-montant').hidden = oui || !voitMontant;
+    };
+    replier(simple);
+    $('spf-tout').hidden = !simple || !d.droits.creer;
+    $('spf-tout').onclick = () => { replier(false); $('spf-tout').hidden = true; $('spf-entreprise').focus(); };
     const cc = $('spf-contact-carte'); cc.innerHTML = ''; cc.hidden = !x;
     if (x) {
-      const lignes = [x.contact, x.montantPrevu != null && x.montantPrevu !== '' ? 'Montant prévu : ' + euros(x.montantPrevu) : '', d.droits.creer ? '' : 'Suivi par moi']
+      const lignes = [x.contact, x.montantPrevu != null && x.montantPrevu !== '' ? 'Montant prévu : ' + euros(x.montantPrevu) : '', x.estAMoi ? 'Suivi par moi' : 'Suivi par ' + x.suiviPar]
         .filter(Boolean);
       lignes.forEach((t, i) => cc.appendChild(el(i === 0 && x.contact ? 'b' : 'p', '', t)));
       const act = el('div', 'sp-contact-actions');
-      if (x.tel) { const a = el('a', 'bouton petit', 'Appeler'); a.href = 'tel:' + String(x.tel).replace(/[^\d+]/g, ''); act.appendChild(a); }
-      if (x.email) { const a = el('a', 'secondaire petit', 'E-mail'); a.href = 'mailto:' + x.email; act.appendChild(a); }
+      if (x.tel) { const a = el('a', 'bouton', 'Appeler'); a.href = 'tel:' + String(x.tel).replace(/[^\d+]/g, ''); act.appendChild(a); }
+      if (x.email) { const a = el('a', 'secondaire', 'E-mail'); a.href = 'mailto:' + x.email; act.appendChild(a); }
       if (act.children.length) cc.appendChild(act);
       cc.hidden = !cc.children.length;
     }
@@ -3262,7 +2924,7 @@
       box.appendChild(el('h3', '', 'J’ai récupéré le paiement'));
       const modes = el('div', 'puces'); modes.setAttribute('role', 'group'); modes.setAttribute('aria-label', 'Mode de paiement');
       box.appendChild(modes);
-      const grille = el('div'); grille.style.cssText = 'display:grid;grid-template-columns:1fr 1fr;gap:10px';
+      const grille = el('div', 'deux-col');
       const mt = el('input', 'saisie petite'); mt.inputMode = 'decimal'; mt.placeholder = 'Montant reçu'; mt.setAttribute('aria-label', 'Montant reçu');
       if (x.montantPrevu != null) mt.value = String(x.montantPrevu).replace('.', ',');
       const dt = el('input', 'saisie petite'); dt.type = 'date'; dt.value = aujourdhui(); dt.setAttribute('aria-label', 'Date de réception');
@@ -3271,7 +2933,7 @@
       dessinerPuces(modes, ['Espèces', 'Chèque', 'Virement'], () => spChoixMode, v => { spChoixMode = v; chq.hidden = v !== 'Chèque'; }, 'Payé comment ?');
       modes._raz();
       const err = el('div', 'message erreur'); err.setAttribute('role', 'alert'); err.hidden = true;
-      const b = el('button', 'bouton', 'Déclarer le paiement'); b.type = 'button'; b.style.fontSize = '22px';
+      const b = el('button', 'bouton', 'Déclarer le paiement'); b.type = 'button';
       b.addEventListener('click', async () => {
         if (!spChoixMode) return message(err, 'Choisis espèces, chèque ou virement.');
         if (!mt.value.trim()) return message(err, 'Indique le montant reçu.');
@@ -3300,7 +2962,7 @@
     } else if (x.statut === 'CERFA disponible') {
       box.appendChild(el('h3', '', 'CERFA disponible'));
       box.appendChild(el('p', '', 'Déposé le ' + x.dateCerfa + '. Tu peux l’ouvrir et l’envoyer au sponsor.'));
-      const b = el('button', 'bouton', 'Ouvrir le CERFA'); b.type = 'button'; b.style.fontSize = '22px';
+      const b = el('button', 'bouton', 'Ouvrir le CERFA'); b.type = 'button';
       b.addEventListener('click', async () => {
         b.disabled = true;
         try {
@@ -3331,7 +2993,7 @@
     if (x.facture) {
       box.appendChild(el('p', '', 'Facture ' + x.factureNum + ' du ' + x.factureLe +
         (x.factureEnvoyeeLe ? ' · envoyée par e-mail le ' + x.factureEnvoyeeLe : '')));
-      const t = el('button', 'bouton', 'Télécharger la facture'); t.type = 'button'; t.style.fontSize = '22px';
+      const t = el('button', 'bouton', 'Télécharger la facture'); t.type = 'button';
       t.addEventListener('click', async () => {
         t.disabled = true;
         try { const r = await serveur('voirFactureSponsor', lireJeton(), x.id); window.open(r.url, '_blank', 'noopener'); }
@@ -3349,7 +3011,7 @@
         objet.placeholder = 'Objet (par défaut : Partenariat – saison ' + (x.dateRecu || '').slice(-4) + ')';
         const lab = el('label', 'interrupteur'); const cb = el('input'); cb.type = 'checkbox'; cb.checked = !!x.email; cb.disabled = !x.email;
         lab.append(cb, document.createTextNode(x.email ? ' L’envoyer par e-mail à ' + x.email : ' Pas d’e-mail sur la fiche : ajoute-le pour l’envoyer'));
-        const b = el('button', 'bouton', 'Créer la facture'); b.type = 'button'; b.style.fontSize = '22px';
+        const b = el('button', 'bouton', 'Créer la facture'); b.type = 'button';
         b.addEventListener('click', async () => {
           b.disabled = true; b.textContent = 'Création…'; message(err, '');
           try {
@@ -3768,15 +3430,8 @@
     dernierCompteurs = Date.now();
     try {
       const c = await serveur('compteurs', lireJeton());
-      const cibles = { 'vue-calendrier': c.calendrier, 'vue-sondages': c.sondages, 'vue-tresorerie': c.tresorerie, 'vue-sponsors': c.sponsors };
-      document.querySelectorAll('.nav button').forEach(b => {
-        let p = b.querySelector('.pastille-nb');
-        const n = cibles[b.dataset.vue] || 0;
-        if (!p) { p = document.createElement('span'); p.className = 'pastille-nb'; b.appendChild(p); }
-        p.textContent = n > 9 ? '9+' : n;
-        p.hidden = !n;
-        p.setAttribute('aria-label', n + ' à voir');
-      });
+      compteursData = c;
+      dessinerAccueil();
       const total = Object.values(c).reduce((a, b) => a + b, 0);
       if ('setAppBadge' in navigator) { total ? navigator.setAppBadge(total).catch(() => {}) : navigator.clearAppBadge().catch(() => {}); }
     } catch (e) { /* pas grave : on réessaiera */ }
@@ -3801,7 +3456,7 @@
       if (!m || /Session expirée|Compte désactivé/.test(texteErreur(err))) {
         if (!sessionPerdue(err)) { effacerMemo(); oublierJeton(); }
       } else {
-        message($('erreur-cal'), 'Pas de connexion : tu vois les dernières informations enregistrées.');
+        erreurCal('Pas de connexion : tu vois les dernières informations enregistrées.');
       }
     });
   }
