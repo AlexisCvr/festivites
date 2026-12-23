@@ -445,7 +445,7 @@
       <div id="ac-prochain"><p class="vide">Chargement…</p></div>
       <nav class="tuiles" aria-label="Navigation">
         <button type="button" class="tuile-ac" data-vue="vue-calendrier"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><b>Calendrier</b><span data-attend="calendrier" hidden></span></button>
-        <button type="button" class="tuile-ac" id="onglet-cr" hidden><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a1 1 0 0 1 1-1h5l2 2h9a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z"/><path d="M12 17v-5M9.5 14l2.5-2.5 2.5 2.5"/></svg><b>Comptes rendus</b></button>
+        <button type="button" class="tuile-ac" data-vue="vue-cr" id="onglet-cr"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a1 1 0 0 1 1-1h5l2 2h9a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z"/><path d="M12 17v-5M9.5 14l2.5-2.5 2.5 2.5"/></svg><b>Comptes rendus</b></button>
         <button type="button" class="tuile-ac" data-vue="vue-sondages"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1M8.5 10l1.5 1.5L13 8.5M8.5 16l1.5 1.5L13 14.5M15 10h1.5M15 16h1.5"/></svg><b>Sondages</b><span data-attend="sondages" hidden></span></button>
         <button type="button" class="tuile-ac" data-vue="vue-factures" id="onglet-factures"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 2h12v20l-3-2-3 2-3-2-3 2z"/><path d="M9 7h6M9 11h6M9 15h4"/></svg><b>Factures</b><span data-attend="factures" hidden></span></button>
         <button type="button" class="tuile-ac" data-vue="vue-sponsors"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1.1L12 21l7.8-7.5 1-1.1a5.5 5.5 0 0 0 0-7.8z"/></svg><b>Sponsors</b><span data-attend="sponsors" hidden></span></button>
@@ -501,6 +501,20 @@
       <section id="evt-taches" class="bloc" hidden></section>
       <button type="button" class="btn-ligne" id="evt-modifier" hidden>Modifier l’évènement</button>
       <button type="button" id="evt-retour" hidden>Retour au calendrier</button>
+    </main>
+  </div>
+
+  <!-- ===================== TOUS LES COMPTES RENDUS ===================== -->
+  <div id="vue-cr" hidden>
+    <header class="tete sous"><button type="button" class="retour" data-retour="accueil-retour" aria-label="Retour à l’accueil"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><h1>Comptes rendus</h1></header>
+    <main class="contenu avec-nav">
+      <div id="erreur-cr" class="message erreur" role="alert" hidden></div>
+      <div id="cr-bloc-adeposer" hidden>
+        <div class="section">À déposer <span class="compteur" id="cr-nb">0</span></div>
+        <div class="liste" id="cr-adeposer"></div>
+      </div>
+      <div class="section" id="cr-titre">Tous les comptes rendus</div>
+      <div class="liste" id="cr-liste"><p class="vide">Chargement…</p></div>
     </main>
   </div>
 
@@ -1266,7 +1280,7 @@
   });
 
   function montrer(vue) {
-    ['vue-connexion', 'vue-accueil', 'vue-calendrier', 'vue-ajout', 'vue-factures', 'vue-tresorerie', 'vue-recette', 'vue-membres', 'vue-membre', 'vue-sponsors', 'vue-sponsor', 'vue-listes', 'vue-bilan', 'vue-evenement', 'vue-sondages', 'vue-sondage-creer', 'vue-facturier', 'vue-fc-creer', 'vue-fc', 'vue-comite', 'vue-recus', 'vue-recu-creer', 'vue-recu'].forEach(id => $(id).hidden = id !== vue);
+    ['vue-connexion', 'vue-accueil', 'vue-calendrier', 'vue-ajout', 'vue-factures', 'vue-tresorerie', 'vue-recette', 'vue-membres', 'vue-membre', 'vue-sponsors', 'vue-sponsor', 'vue-listes', 'vue-bilan', 'vue-evenement', 'vue-sondages', 'vue-sondage-creer', 'vue-facturier', 'vue-fc-creer', 'vue-fc', 'vue-comite', 'vue-recus', 'vue-recu-creer', 'vue-recu', 'vue-cr'].forEach(id => $(id).hidden = id !== vue);
     vueCourante = vue;
     if (vue === 'vue-accueil') dessinerAccueil();
     suivreRetour(vue);
@@ -1283,6 +1297,7 @@
     if (b.dataset.vue === 'vue-membres') chargerMembres();
     if (b.dataset.vue === 'vue-facturier') chargerFacturier();
     if (b.dataset.vue === 'vue-recus') chargerRecus();
+    if (b.dataset.vue === 'vue-cr') chargerCR();
     if (b.dataset.vue === 'vue-sponsors') chargerSponsors();
     if (b.dataset.vue === 'vue-sondages') chargerSondages();
   }));
@@ -1311,7 +1326,7 @@
     $('btn-ajouter').hidden = true;
     $('onglet-tresorerie').hidden = !s.voitChiffres;
     $('onglet-membres').hidden = !['Président', 'Vice-président'].includes(s.role);
-    $('onglet-cr').hidden = !deposeCR(); $('titre-terminees').open = deposeCR();   // la secrétaire dépose sur les réunions passées
+    $('titre-terminees').open = deposeCR();   // la secrétaire dépose sur les réunions passées
     $('onglet-recus').hidden = !['Secrétaire', 'Vice-secrétaire', 'Président', 'Vice-président', 'Trésorier'].includes(s.role);
     $('onglet-facturier').hidden = !['Trésorier', 'Vice-trésorier', 'Président', 'Vice-président'].includes(s.role);
     $('t-recette').hidden = s.role !== 'Trésorier';
@@ -1445,7 +1460,7 @@
     if ('clearAppBadge' in navigator) navigator.clearAppBadge().catch(() => {});
     $('compte').hidden = true;
     effacerMemo(); espaceOuvert = false; detailsCache = {};
-    oublierJeton(); session = null; ref = null; calCache = null; tresCache = null; mesFacturesCache = null; refFactureAJour = false; feteFiltre = ''; spData = null; spFiltre = 'tous'; sondData = null; fcData = null; rfData = null;
+    oublierJeton(); session = null; ref = null; calCache = null; tresCache = null; mesFacturesCache = null; refFactureAJour = false; feteFiltre = ''; spData = null; spFiltre = 'tous'; sondData = null; fcData = null; rfData = null; crData = null; $('cr-liste').innerHTML = $('cr-adeposer').innerHTML = '';
     if (j) serveur('deconnexion', j).catch(() => {});
     montrer('vue-connexion');
   }));
@@ -1568,12 +1583,40 @@
     }
   }
 
+  // ---------- Tous les comptes rendus ----------
+  let crData = null;
+  async function chargerCR() {
+    message($('erreur-cr'), '');
+    if (crData) dessinerCR(); else $('cr-liste').innerHTML = '<p class="vide">Chargement…</p>';
+    try { crData = await serveur('listerComptesRendus', lireJeton()); dessinerCR(); }
+    catch (err) { if (!sessionPerdue(err)) { message($('erreur-cr'), texteErreur(err)); if (!crData) $('cr-liste').innerHTML = ''; } }
+  }
+  function dessinerCR() {
+    const d = crData, z = $('cr-adeposer'), l = $('cr-liste');
+    const ligne = (titre, bureau, sous, action) => {
+      const c = el('div', 'ligne-recette'), t = el('div', 'txt'), b = el('b', '', titre);
+      if (bureau) b.appendChild(el('span', 'c3-tag', 'Bureau'));
+      t.append(b, el('small', '', sous)); c.append(t, action); return c;
+    };
+    $('cr-bloc-adeposer').hidden = !d.aDeposer.length; $('cr-nb').textContent = d.aDeposer.length;
+    $('cr-titre').hidden = !d.aDeposer.length;
+    z.innerHTML = '';
+    d.aDeposer.forEach(r => {
+      const b = el('button', 'secondaire', 'Déposer'); b.type = 'button'; b.setAttribute('aria-label', 'Déposer le compte rendu : ' + r.titre + ', ' + r.jour);
+      b.addEventListener('click', () => ouvrirEvenement(r, true));
+      z.appendChild(ligne(r.titre, r.type === 'Réunion bureau', r.jour + ' ' + r.dateIso.slice(0, 4), b));
+    });
+    l.innerHTML = '';
+    if (!d.comptesRendus.length) l.appendChild(el('p', 'vide', 'Aucun compte rendu pour l’instant.'));
+    d.comptesRendus.forEach(c => {
+      const a = el('a', 'secondaire', 'Ouvrir'); a.href = /^https:/.test(c.url) ? c.url : '#'; a.target = '_blank'; a.rel = 'noopener';
+      a.setAttribute('aria-label', 'Ouvrir : ' + c.titre + ', ' + c.jour);
+      l.appendChild(ligne(c.titre, c.bureau, (c.titre.includes(c.reunion) ? '' : c.reunion + ', ') + c.jour + ' ' + c.annee, a));
+    });
+  }
+
   // ---------- Page d'un évènement ----------
   const deposeCR = () => !!session && ['Secrétaire', 'Vice-secrétaire'].includes(session.role);
-  $('onglet-cr').addEventListener('click', () => {
-    montrer('vue-calendrier'); $('titre-terminees').open = true; chargerCalendrier();
-    ($('titre-terminees').hidden ? $('vue-calendrier') : $('titre-terminees')).scrollIntoView({ block: 'start' });
-  });
   let evt = null, evtDetail = null, evtCROuvert = false, evtOrigine = 'vue-calendrier';
   let detailsCache = {};   // détail de chaque évènement déjà vu ou préchargé
 
@@ -1600,7 +1643,7 @@
 
   function ouvrirEvenement(r, avecCR) {
     evt = r; evtDetail = detailsCache[r.id] || null; evtCROuvert = !!avecCR;
-    evtOrigine = vueCourante === 'vue-accueil' ? 'vue-accueil' : 'vue-calendrier';
+    evtOrigine = ['vue-accueil', 'vue-cr'].includes(vueCourante) ? vueCourante : 'vue-calendrier';
     if (evtDetail) evtDetail.reunion = r;
     message($('erreur-evt'), '');
     dessinerEvenement();
@@ -1620,7 +1663,7 @@
       if (!sessionPerdue(err)) message($('erreur-evt'), texteErreur(err));
     }
   }
-  $('evt-retour').addEventListener('click', () => { montrer(evtOrigine); chargerCalendrier(); });
+  $('evt-retour').addEventListener('click', () => { montrer(evtOrigine); chargerCalendrier(); if (evtOrigine === 'vue-cr') chargerCR(); });
 
   function dessinerEvenement() {
     const r = evt, d = evtDetail;
