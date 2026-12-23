@@ -389,6 +389,17 @@
   #toast { position: fixed; z-index: 80; left: 50%; bottom: calc(var(--nav-h) + 20px + var(--bas)); transform: translate(-50%, 16px); width: max-content; max-width: calc(100% - 32px); padding: 12px 18px;
     border-radius: var(--r); background: var(--toast); color: #fff; font-weight: 600; font-size: 15px; text-align: center; opacity: 0; pointer-events: none; transition: opacity .2s, transform .2s; }
   #toast.visible { opacity: 1; transform: translate(-50%, 0); }
+  /* ---------- Facturier ---------- */
+  .fc-ligne { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr) auto; gap: 8px; align-items: center; padding: 12px 0; border-bottom: 1px solid var(--trait); }
+  .fc-ligne .fc-lib { grid-column: 1 / -1; }
+  .fc-recap { display: flex; flex-direction: column; gap: 10px; padding: 16px; margin: 0 -8px; border-radius: 16px; background: var(--teinte); }
+  .fc-recap h2 { font-size: 20px; }
+  .fc-recap .l1 > :last-child { flex-shrink: 0; font-weight: 600; font-variant-numeric: tabular-nums; }
+  .fc-total { font: 700 40px/1.1 var(--titre); letter-spacing: -.03em; }
+  .fc-lig { display: flex; justify-content: space-between; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--trait); }
+  .fc-lig > :last-child { white-space: nowrap; font-weight: 600; }
+  .retard { color: var(--absent); font-weight: 600; }
+  #form-comite, #form-fc, #form-rf, #rn-don, #cm-organisme { display: flex; flex-direction: column; gap: 20px; }
   @media (min-width: 700px) { body { background: var(--voile); } .page { background: var(--surface); } }
   @media (prefers-reduced-motion: reduce) { * { transition: none !important; scroll-behavior: auto !important; } }
 </style>
@@ -436,6 +447,8 @@
         <button type="button" class="tuile-ac" data-vue="vue-factures" id="onglet-factures"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 2h12v20l-3-2-3 2-3-2-3 2z"/><path d="M9 7h6M9 11h6M9 15h4"/></svg><b>Factures</b><span data-attend="factures" hidden></span></button>
         <button type="button" class="tuile-ac" data-vue="vue-sponsors"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1.1L12 21l7.8-7.5 1-1.1a5.5 5.5 0 0 0 0-7.8z"/></svg><b>Sponsors</b><span data-attend="sponsors" hidden></span></button>
         <button type="button" class="tuile-ac" data-vue="vue-tresorerie" id="onglet-tresorerie" hidden><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="6" width="20" height="13" rx="2"/><path d="M2 10h20M6 15h4"/></svg><b>Trésorerie</b><span data-attend="tresorerie" hidden></span></button>
+        <button type="button" class="tuile-ac" data-vue="vue-facturier" id="onglet-facturier" hidden><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8z"/><path d="M14 3v5h5M12 17v-6M9 14h6"/></svg><b>Facturier</b><span data-attend="facturier" hidden></span></button>
+        <button type="button" class="tuile-ac" data-vue="vue-recus" id="onglet-recus" hidden><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8z"/><path d="M14 3v5h5M9 14l2 2 4-4"/></svg><b>CERFA</b><span data-attend="recus" hidden></span></button>
         <button type="button" class="tuile-ac" data-vue="vue-membres" id="onglet-membres" hidden><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><circle cx="17" cy="9" r="2.5"/><path d="M16 14c2.8 0 5 2.2 5 5"/></svg><b>Membres</b><span data-attend="membres" hidden></span></button>
       </nav>
       <section class="notif-invite" id="notif-invite" hidden aria-label="Notifications">
@@ -811,24 +824,6 @@
           <button type="button" class="secondaire" id="sp-rib-copier">Copier</button>
         </div>
         <button type="button" class="lien-noms" id="sp-rib-modifier" hidden>RIB et coordonnées du comité</button>
-        <form id="form-comite" class="rib-form" hidden novalidate>
-          <label class="etiquette" for="cm-nom">Nom du comité</label>
-          <input id="cm-nom" class="saisie petite" maxlength="120">
-          <label class="etiquette" for="cm-adresse">Adresse (pour les factures)</label>
-          <textarea id="cm-adresse" class="saisie" maxlength="300" rows="3" placeholder="N° et rue&#10;34660 Cournonterral"></textarea>
-          <label class="etiquette" for="cm-identifiant">SIRET ou n° RNA (facultatif)</label>
-          <input id="cm-identifiant" class="saisie petite" maxlength="60">
-          <label class="etiquette" for="cm-email">E-mail du comité (copie des factures, réponses)</label>
-          <input id="cm-email" class="saisie petite" type="email" maxlength="120" autocapitalize="none">
-          <label class="etiquette" for="cm-titulaire">Titulaire du compte</label>
-          <input id="cm-titulaire" class="saisie petite" maxlength="120">
-          <label class="etiquette" for="cm-iban">IBAN</label>
-          <input id="cm-iban" class="saisie petite" maxlength="42" autocapitalize="characters" placeholder="FR76 …">
-          <label class="etiquette" for="cm-bic">BIC</label>
-          <input id="cm-bic" class="saisie petite" maxlength="11" autocapitalize="characters">
-          <div id="erreur-cm" class="message erreur" role="alert" hidden></div>
-          <button type="submit" class="bouton" id="cm-enregistrer">Enregistrer</button>
-        </form>
         </div>
       </details>
 
@@ -837,7 +832,7 @@
         <div class="liste" id="sp-a-valider"></div>
       </div>
       <div id="sp-bloc-cerfa" hidden>
-        <div class="section">CERFA à déposer <span class="compteur" id="sp-nb-cerfa">0</span></div>
+        <div class="section">CERFA à faire <span class="compteur" id="sp-nb-cerfa">0</span></div>
         <div class="liste" id="sp-a-cerfa"></div>
       </div>
 
@@ -878,6 +873,7 @@
           <label class="etiquette" for="spf-suivi">Suivi par</label>
           <select id="spf-suivi" class="saisie petite"></select>
         </div>
+        <div class="bloc"><label class="etiquette" for="spf-soutien">Sponsoring ou don ?</label><select id="spf-soutien" class="saisie petite"><option value="">À préciser</option><option value="Sponsoring">Sponsoring (facture)</option><option value="Don">Don (CERFA)</option></select></div>
         <div class="bloc" id="spf-bloc-montant">
           <label class="etiquette" for="spf-montant">Montant prévu</label>
           <input id="spf-montant" class="saisie petite" type="text" inputmode="decimal" placeholder="0,00 €">
@@ -930,6 +926,158 @@
 
       <p class="vide" style="margin:0">Renommer met aussi à jour les factures, recettes et sponsors déjà saisis. Une catégorie ou une fête déjà utilisée ne peut pas être supprimée.</p>
       <button type="button" id="l-retour" hidden>Retour à la trésorerie</button>
+    </main>
+  </div>
+
+  <!-- ===================== FACTURIER ===================== -->
+  <div id="vue-facturier" hidden>
+    <header class="tete sous"><button type="button" class="retour" data-retour="accueil-retour" aria-label="Retour"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><h1>Facturier</h1></header>
+    <main class="contenu avec-nav">
+      <button type="button" class="btn-ligne principal" id="fc-nouvelle" hidden>Nouvelle facture</button>
+      <div id="erreur-fc" class="message erreur" role="alert" hidden></div>
+      <div class="fc-recap" id="fc-manque" hidden></div>
+      <button type="button" class="btn-ligne" id="fc-infos" hidden>Mes informations</button>
+      <div id="fc-bloc-payer" hidden>
+        <div class="section">À payer par les clients</div>
+        <div class="liste" id="fc-payer"></div>
+      </div>
+      <div class="section">Toutes les factures</div>
+      <div class="liste" id="fc-liste"><p class="vide">Chargement…</p></div>
+    </main>
+  </div>
+
+  <!-- ===================== NOUVELLE FACTURE ===================== -->
+  <div id="vue-fc-creer" hidden>
+    <header class="tete sous"><button type="button" class="retour" data-retour="fn-annuler" aria-label="Retour"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><h1>Nouvelle facture</h1></header>
+    <main class="ajout">
+    <form id="form-fc" novalidate>
+      <div class="bloc" id="fn-bloc-client"><label class="etiquette" for="fn-reprendre">Client déjà facturé</label><select id="fn-reprendre" class="saisie petite"></select></div>
+      <div class="bloc"><label class="etiquette" for="fn-type">Type de client</label>
+        <select id="fn-type" class="saisie petite"><option value="Entreprise">Entreprise</option><option value="Association">Association</option><option value="Collectivité">Mairie ou collectivité</option><option value="Particulier">Particulier</option></select>
+        <p class="aide" id="fn-aide-type" hidden>Une mairie ou une collectivité demande en général de déposer la facture sur Chorus Pro. Vois avec elle.</p></div>
+      <div class="bloc"><label class="etiquette" for="fn-nom">Nom du client</label><input id="fn-nom" class="saisie petite" maxlength="120"></div>
+      <div class="bloc"><label class="etiquette" for="fn-adresse">Adresse</label><textarea id="fn-adresse" class="saisie" maxlength="300" rows="3" placeholder="N° et rue&#10;Code postal et ville"></textarea></div>
+      <div id="fn-bloc-siren"><div class="bloc"><label class="etiquette" for="fn-siren">SIREN ou SIRET</label><input id="fn-siren" class="saisie petite" inputmode="numeric" maxlength="20"></div></div>
+      <div class="bloc"><label class="etiquette" for="fn-email">E-mail (facultatif)</label><input id="fn-email" class="saisie petite" type="email" maxlength="120" autocapitalize="none"></div>
+      <div class="bloc"><span class="etiquette">Ce que tu factures</span>
+        <div id="fn-lignes"></div>
+        <button type="button" class="btn-ligne" id="fn-plus">Ajouter une ligne</button>
+        <div class="ca-total"><span>Total</span><b id="fn-total">0,00 €</b></div></div>
+      <div class="bloc"><label class="etiquette" for="fn-date">Date de la prestation ou de la vente</label><input id="fn-date" class="saisie petite" type="date"></div>
+      <div class="bloc"><label class="etiquette" for="fn-fete">Fête (facultatif)</label><select id="fn-fete" class="saisie petite"></select></div>
+      <details class="repli"><summary>Plus d’options</summary><div class="ajout" style="padding:8px 0">
+        <div class="bloc"><label class="etiquette" for="fn-nature">Nature</label><select id="fn-nature" class="saisie petite"><option value="Prestation de services">Prestation de services (location, animation…)</option><option value="Vente de biens">Vente de biens</option><option value="Vente de biens et prestation de services">Les deux</option></select></div>
+        <div class="bloc"><label class="etiquette" for="fn-delai">Délai de paiement</label><select id="fn-delai" class="saisie petite"><option value="0">À réception</option><option value="15">15 jours</option><option value="30">30 jours</option><option value="45">45 jours</option><option value="60">60 jours</option></select></div>
+        <div class="bloc"><label class="etiquette" for="fn-objet">Objet de la facture</label><input id="fn-objet" class="saisie petite" maxlength="150"></div>
+        <div class="bloc"><label class="etiquette" for="fn-bon">N° de bon de commande du client</label><input id="fn-bon" class="saisie petite" maxlength="60"></div>
+        <div class="bloc"><label class="etiquette" for="fn-livraison">Adresse de livraison, si différente</label><input id="fn-livraison" class="saisie petite" maxlength="300"></div>
+      </div></details>
+      <div id="erreur-fn" class="message erreur" role="alert" hidden></div>
+      <div class="actions"><button type="button" class="secondaire" id="fn-annuler">Annuler</button><button type="submit" class="bouton" id="fn-verifier">Vérifier</button></div>
+    </form>
+    <section class="fc-recap" id="fn-recap" aria-live="polite" hidden></section>
+    </main>
+  </div>
+
+  <!-- ===================== UNE FACTURE ===================== -->
+  <div id="vue-fc" hidden>
+    <header class="tete sous"><button type="button" class="retour" data-retour="fd-retour" aria-label="Retour"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><h1 id="fd-num">Facture</h1></header>
+    <main class="contenu" id="fd-corps"></main>
+    <button type="button" id="fd-retour" hidden></button>
+  </div>
+
+  <!-- ===================== CERFA (reçus fiscaux) ===================== -->
+  <div id="vue-recus" hidden>
+    <header class="tete sous"><button type="button" class="retour" data-retour="accueil-retour" aria-label="Retour"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><h1>CERFA</h1></header>
+    <main class="contenu avec-nav">
+      <button type="button" class="btn-ligne principal" id="rf-nouveau" hidden>Remplir un CERFA</button>
+      <div id="erreur-rf" class="message erreur" role="alert" hidden></div>
+      <div class="fc-recap" id="rf-manque" hidden></div>
+      <button type="button" class="btn-ligne" id="rf-infos" hidden>Mes informations</button>
+      <p class="resume" id="rf-annee" hidden></p>
+      <div class="section">CERFA délivrés</div>
+      <div class="liste" id="rf-liste"><p class="vide">Chargement…</p></div>
+    </main>
+  </div>
+
+  <!-- ===================== REMPLIR UN CERFA ===================== -->
+  <div id="vue-recu-creer" hidden>
+    <header class="tete sous"><button type="button" class="retour" data-retour="rn-annuler" aria-label="Retour"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><h1>Remplir un CERFA</h1></header>
+    <main class="ajout">
+    <form id="form-rf" novalidate>
+      <div class="fc-recap" id="rn-sponsor" hidden></div>
+      <div class="bloc"><label class="etiquette" for="rn-numero">Numéro d’ordre du reçu</label><input id="rn-numero" class="saisie petite" maxlength="20" autocapitalize="characters"><p class="aide">Proposé tout seul. Tu peux le changer : les suivants continueront à partir du tien.</p></div>
+      <div class="bloc" id="rn-bloc-reprendre"><label class="etiquette" for="rn-reprendre">Donateur déjà enregistré</label><select id="rn-reprendre" class="saisie petite"></select></div>
+      <div class="bloc"><label class="etiquette" for="rn-type">Le donateur est</label><select id="rn-type" class="saisie petite"><option value="Particulier">Un particulier</option><option value="Entreprise">Une entreprise</option></select><p class="aide" id="rn-modele"></p></div>
+      <div class="bloc"><label class="etiquette" for="rn-nom" id="rn-lbl-nom">Nom</label><input id="rn-nom" class="saisie petite" maxlength="120"></div>
+      <div class="bloc" id="rn-bloc-prenoms"><label class="etiquette" for="rn-prenoms">Prénom</label><input id="rn-prenoms" class="saisie petite" maxlength="80"></div>
+      <div id="rn-pro" class="deux-col"><div class="bloc"><label class="etiquette" for="rn-forme">Forme juridique</label><input id="rn-forme" class="saisie petite" maxlength="60" placeholder="SARL, EI…"></div><div class="bloc"><label class="etiquette" for="rn-siren">SIREN</label><input id="rn-siren" class="saisie petite" inputmode="numeric" maxlength="20"></div></div>
+      <div class="bloc"><label class="etiquette" for="rn-adresse">Adresse</label><textarea id="rn-adresse" class="saisie" maxlength="300" rows="3" placeholder="N° et rue&#10;Code postal et ville"></textarea></div>
+      <div class="bloc"><label class="etiquette" for="rn-email">E-mail</label><input id="rn-email" class="saisie petite" type="email" maxlength="120" autocapitalize="none"><p class=aide>Le CERFA lui sera envoyé à cette adresse.</p></div>
+      <div id="rn-don">
+        <div class="bloc"><label class="etiquette" for="rn-nature">Ce qui a été donné</label><select id="rn-nature" class="saisie petite"><option value="Somme d’argent">Une somme d’argent</option><option value="Don en nature">Un don en nature (matériel, marchandises…)</option><option value="Frais de bénévole non remboursés">Des frais de bénévole non remboursés</option></select></div>
+        <div class="deux-col"><div class="bloc"><label class="etiquette" for="rn-montant">Montant ou valeur</label><input id="rn-montant" class="saisie petite" inputmode="decimal" placeholder="0,00 €"></div><div class="bloc"><label class="etiquette" for="rn-date">Date du don</label><input id="rn-date" class="saisie petite" type="date"></div></div>
+        <div class="bloc" id="rn-bloc-mode"><label class="etiquette" for="rn-mode">Versé par</label><select id="rn-mode" class="saisie petite"><option value="">Choisir…</option><option value="Espèces">Espèces</option><option value="Chèque">Chèque</option><option value="Virement, prélèvement ou carte bancaire">Virement, prélèvement ou carte</option></select></div>
+        <div class="bloc" id="rn-bloc-desc" hidden><label class="etiquette" for="rn-desc">Description</label><textarea id="rn-desc" class="saisie" maxlength="500" rows="3" placeholder="Ex. : 20 caisses de boissons"></textarea></div>
+      </div>
+      <label class="case-reunion" for="rn-recu"><input type="checkbox" id="rn-recu"><span><b>Le don est bien arrivé, sans rien en échange</b><small>Pas de publicité ni d’avantage pour le donateur. Sinon, c’est du sponsoring : il faut une facture.</small></span></label>
+      <div id="erreur-rn" class="message erreur" role="alert" hidden></div>
+      <div class="actions"><button type="button" class="secondaire" id="rn-annuler">Annuler</button><button type="submit" class="bouton">Vérifier</button></div>
+    </form>
+    <section class="fc-recap" id="rn-recap" aria-live="polite" hidden></section>
+    </main>
+  </div>
+
+  <!-- ===================== UN CERFA ===================== -->
+  <div id="vue-recu" hidden>
+    <header class="tete sous"><button type="button" class="retour" data-retour="rd-retour" aria-label="Retour"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><h1 id="rd-num">CERFA</h1></header>
+    <main class="contenu" id="rd-corps"></main>
+    <button type="button" id="rd-retour" hidden></button>
+  </div>
+
+  <!-- ===================== MES INFORMATIONS (comité) ===================== -->
+  <div id="vue-comite" hidden>
+    <header class="tete sous"><button type="button" class="retour" data-retour="cm-annuler" aria-label="Retour"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><h1>Mes informations</h1></header>
+    <main class="ajout">
+    <p class="aide">À remplir une seule fois : ces informations se mettent toutes seules sur les factures et les CERFA.</p>
+    <form id="form-comite" novalidate>
+      <div class="section" style="margin-top:0">Organisme bénéficiaire</div>
+      <section class="encadre" id="cm-fige" hidden></section>
+      <div id="cm-organisme">
+      <div class="bloc"><label class="etiquette" for="cm-nom">Nom de l’association</label><input id="cm-nom" class="saisie petite" maxlength="120"></div>
+      <div class="bloc"><label class="etiquette" for="cm-adresse">Adresse du siège</label><textarea id="cm-adresse" class="saisie" maxlength="300" rows="3" placeholder="N° et rue&#10;34660 Cournonterral"></textarea></div>
+      <div class="bloc"><label class="etiquette" for="cm-siret">SIRET</label><input id="cm-siret" class="saisie petite" inputmode="numeric" maxlength="20"><p class=aide>14 chiffres. Si l’association n’en a pas, remplis le n° RNA.</p></div>
+      <div class="bloc"><label class="etiquette" for="cm-rna">N° RNA</label><input id="cm-rna" class="saisie petite" maxlength="14" autocapitalize="characters" placeholder="W…"><p class=aide>Il est sur le récépissé de la préfecture.</p></div>
+      <div class="bloc"><label class="etiquette" for="cm-objetAsso">Objet de l’association</label><textarea id="cm-objetAsso" class="saisie" maxlength="500" rows="3"></textarea><p class="aide">Recopie l’objet écrit dans les statuts.</p></div>
+      <div class="bloc"><label class="etiquette" for="cm-categorie">Catégorie de l’organisme</label>
+        <select id="cm-categorie" class="saisie petite"><option value="">Choisir…</option><option value="Association loi 1901, organisme d’intérêt général">Association loi 1901 d’intérêt général</option><option value="Association reconnue d’utilité publique">Association reconnue d’utilité publique</option><option value="autre">Autre…</option></select>
+        <input id="cm-categorie-autre" class="saisie petite" maxlength="150" aria-label="Autre catégorie" hidden></div>
+      <p class="aide">Vérifie bien : une fois enregistrée, cette partie est verrouillée et reste la même sur chaque CERFA et chaque facture.</p>
+      </div>
+      <div class="section">Contact et TVA</div>
+      <div class="bloc"><label class="etiquette" for="cm-tva">TVA</label>
+        <select id="cm-tva" class="saisie petite"><option value="">Choisir…</option><option value="Association exonérée des impôts commerciaux">Activité non lucrative : exonérée des impôts commerciaux</option><option value="TVA non applicable, art. 293 B du CGI">Franchise en base : art. 293 B du CGI</option><option value="TVA non applicable, article 261-7-1° du CGI">Exonération : article 261-7-1° du CGI</option><option value="autre">Autre mention…</option></select>
+        <input id="cm-tva-autre" class="saisie petite" maxlength="150" aria-label="Texte de la mention de TVA" placeholder="Texte de la mention" hidden>
+        <p class="aide">La phrase choisie est imprimée sur la facture. En cas de doute, demande au service des impôts ou à un comptable. Ce facturier ne calcule pas la TVA.</p></div>
+      <div class="bloc"><label class="etiquette" for="cm-tel">Téléphone (facultatif)</label><input id="cm-tel" class="saisie petite" type="tel" maxlength="30"></div>
+      <div class="bloc"><label class="etiquette" for="cm-email">E-mail</label><input id="cm-email" class="saisie petite" type="email" maxlength="120" autocapitalize="none"><p class=aide>Il reçoit une copie des factures et les réponses des clients.</p></div>
+      <div class="section">Paiement</div>
+      <div class="bloc"><label class="etiquette" for="cm-titulaire">Titulaire du compte</label><input id="cm-titulaire" class="saisie petite" maxlength="120"></div>
+      <div class="bloc"><label class="etiquette" for="cm-iban">IBAN</label><input id="cm-iban" class="saisie petite" maxlength="42" autocapitalize="characters" placeholder="FR76 …"></div>
+      <div class="bloc"><label class="etiquette" for="cm-bic">BIC</label><input id="cm-bic" class="saisie petite" maxlength="11" autocapitalize="characters"></div>
+      <div class="bloc"><label class="etiquette" for="cm-delai">Délai de paiement habituel</label><select id="cm-delai" class="saisie petite"><option value="0">À réception</option><option value="15">15 jours</option><option value="30">30 jours</option><option value="45">45 jours</option><option value="60">60 jours</option></select></div>
+      <div class="bloc"><label class="etiquette" for="cm-moyens">Moyens de paiement acceptés</label><input id="cm-moyens" class="saisie petite" maxlength="100"></div>
+      <div class="bloc"><label class="etiquette" for="cm-penalites">Pénalités de retard (clients professionnels)</label><input id="cm-penalites" class="saisie petite" maxlength="150"></div>
+      <div class="section">Pour les CERFA</div>
+      <div class="bloc"><label class="etiquette" for="cm-refRecu">N° d’accord ou d’agrément (facultatif)</label><input id="cm-refRecu" class="saisie petite" maxlength="100"><p class=aide>Gardé ici et imprimé sur les reçus des entreprises. Le formulaire 11580 n’a pas de case pour ce numéro.</p></div>
+      <div class="deux-col"><div class="bloc"><label class="etiquette" for="cm-signataire">Signataire</label><input id="cm-signataire" class="saisie petite" maxlength="80" placeholder="Prénom Nom"></div><div class="bloc"><label class="etiquette" for="cm-qualite">Fonction</label><input id="cm-qualite" class="saisie petite" maxlength="60" placeholder="président"></div></div>
+      <div class="bloc"><span class="etiquette">Signature</span><p class="aide" id="cm-sig-etat"></p>
+        <button type="button" class="btn-ligne" id="cm-sig-choisir">Ajouter une photo de la signature</button>
+        <button type="button" class="lien" id="cm-sig-retirer" hidden>Retirer la signature</button>
+        <input type="file" id="cm-sig-fichier" accept="image/*" hidden></div>
+      <div id="erreur-cm" class="message erreur" role="alert" hidden></div>
+      <div class="actions"><button type="button" class="secondaire" id="cm-annuler">Annuler</button><button type="submit" class="bouton" id="cm-enregistrer">Enregistrer</button></div>
+    </form>
     </main>
   </div>
 
@@ -1052,7 +1200,8 @@
     supprimerTache: 'Tâche supprimée', enregistrerSponsor: 'Sponsor enregistré ✓', declarerPaiementSponsor: 'Paiement déclaré ✓',
     validerPaiementSponsor: 'Paiement mis à jour ✓', deposerCerfa: 'CERFA déposé ✓', creerFactureSponsor: 'Facture sponsor prête ✓',
     envoyerFactureSponsor: 'Facture envoyée par e-mail ✓', enregistrerMembre: 'Membre enregistré ✓',
-    enregistrerComite: 'Coordonnées du comité enregistrées ✓', supprimerFondCaisse: 'Fond de caisse supprimé', gererListe: 'Liste mise à jour ✓'
+    enregistrerComite: 'Informations enregistrées ✓', creerFactureClient: 'Facture créée ✓', envoyerFactureClient: 'Facture envoyée par e-mail ✓',
+    encaisserFactureClient: 'Paiement enregistré ✓', annulerEncaissementClient: 'Paiement retiré', avoirFactureClient: 'Avoir créé ✓', creerRecu: 'CERFA créé ✓', envoyerRecu: 'CERFA envoyé par e-mail ✓', annulerRecu: 'CERFA annulé', enregistrerSignature: 'Signature mise à jour ✓', supprimerFondCaisse: 'Fond de caisse supprimé', gererListe: 'Liste mise à jour ✓'
   };
   let toastMinuteur = null;
   function toast(texte) {
@@ -1082,7 +1231,8 @@
       calendrier: aRepondre ? aRepondre + (aRepondre > 1 ? ' réponses à donner' : ' réponse à donner') : taches ? taches + (taches > 1 ? ' tâches pour toi' : ' tâche pour toi') : '',
       sondages: sond ? sond + ' à voter' : '',
       tresorerie: c.tresorerie ? c.tresorerie + ' à traiter' : '',
-      sponsors: c.sponsors ? c.sponsors + ' à traiter' : ''
+      sponsors: c.sponsors ? c.sponsors + ' à traiter' : '',
+      facturier: c.facturier ? c.facturier + ' en retard' : ''
     };
     document.querySelectorAll('[data-attend]').forEach(e => {
       const t = textes[e.dataset.attend] || '';
@@ -1113,7 +1263,7 @@
   });
 
   function montrer(vue) {
-    ['vue-connexion', 'vue-accueil', 'vue-calendrier', 'vue-ajout', 'vue-factures', 'vue-tresorerie', 'vue-recette', 'vue-membres', 'vue-membre', 'vue-sponsors', 'vue-sponsor', 'vue-listes', 'vue-bilan', 'vue-evenement', 'vue-sondages', 'vue-sondage-creer'].forEach(id => $(id).hidden = id !== vue);
+    ['vue-connexion', 'vue-accueil', 'vue-calendrier', 'vue-ajout', 'vue-factures', 'vue-tresorerie', 'vue-recette', 'vue-membres', 'vue-membre', 'vue-sponsors', 'vue-sponsor', 'vue-listes', 'vue-bilan', 'vue-evenement', 'vue-sondages', 'vue-sondage-creer', 'vue-facturier', 'vue-fc-creer', 'vue-fc', 'vue-comite', 'vue-recus', 'vue-recu-creer', 'vue-recu'].forEach(id => $(id).hidden = id !== vue);
     vueCourante = vue;
     if (vue === 'vue-accueil') dessinerAccueil();
     suivreRetour(vue);
@@ -1128,6 +1278,8 @@
     if (b.dataset.vue === 'vue-factures') ouvrirFactures();
     if (b.dataset.vue === 'vue-tresorerie') ouvrirTresorerie();
     if (b.dataset.vue === 'vue-membres') chargerMembres();
+    if (b.dataset.vue === 'vue-facturier') chargerFacturier();
+    if (b.dataset.vue === 'vue-recus') chargerRecus();
     if (b.dataset.vue === 'vue-sponsors') chargerSponsors();
     if (b.dataset.vue === 'vue-sondages') chargerSondages();
   }));
@@ -1156,6 +1308,8 @@
     $('btn-ajouter').hidden = true;
     $('onglet-tresorerie').hidden = !s.voitChiffres;
     $('onglet-membres').hidden = !['Président', 'Vice-président'].includes(s.role);
+    $('onglet-recus').hidden = !['Secrétaire', 'Vice-secrétaire', 'Président', 'Vice-président', 'Trésorier'].includes(s.role);
+    $('onglet-facturier').hidden = !['Trésorier', 'Vice-trésorier', 'Président', 'Vice-président'].includes(s.role);
     $('t-recette').hidden = s.role !== 'Trésorier';
     $('b-saisir').hidden = s.role !== 'Trésorier';
     montrer('vue-accueil');
@@ -1287,7 +1441,7 @@
     if ('clearAppBadge' in navigator) navigator.clearAppBadge().catch(() => {});
     $('compte').hidden = true;
     effacerMemo(); espaceOuvert = false; detailsCache = {};
-    oublierJeton(); session = null; ref = null; calCache = null; tresCache = null; mesFacturesCache = null; refFactureAJour = false; feteFiltre = ''; spData = null; spFiltre = 'tous'; sondData = null;
+    oublierJeton(); session = null; ref = null; calCache = null; tresCache = null; mesFacturesCache = null; refFactureAJour = false; feteFiltre = ''; spData = null; spFiltre = 'tous'; sondData = null; fcData = null; rfData = null;
     if (j) serveur('deconnexion', j).catch(() => {});
     montrer('vue-connexion');
   }));
@@ -1918,12 +2072,12 @@
     });
   }
 
-  function compresser(fichier) {
+  function compresser(fichier, cote) {
     return new Promise((ok, ko) => {
       const img = new Image();
       const src = URL.createObjectURL(fichier);
       img.onload = () => {
-        const max = 1600;
+        const max = cote || 1600;
         const k = Math.min(1, max / Math.max(img.width, img.height));
         const c = document.createElement('canvas');
         c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
@@ -2683,7 +2837,7 @@
     if (d.droits.valider) aValider.forEach(x => $('sp-a-valider').appendChild(carteValiderSponsor(x)));
 
     // Secrétaire : CERFA à déposer
-    const aCerfa = tous.filter(x => x.statut === 'Paiement validé');
+    const aCerfa = tous.filter(x => x.statut === 'Paiement validé' && x.soutien !== 'Sponsoring');
     $('sp-bloc-cerfa').hidden = !d.droits.cerfa || !aCerfa.length;
     $('sp-nb-cerfa').textContent = aCerfa.length;
     $('sp-a-cerfa').innerHTML = '';
@@ -2757,26 +2911,7 @@
   }
   $('sp-rib-partager').addEventListener('click', () => partagerRib($('sp-rib-partager')));
   $('sp-rib-copier').addEventListener('click', () => spData && copierTexte(texteRib(spData.comite), $('sp-rib-copier')));
-  $('sp-rib-modifier').addEventListener('click', () => {
-    const f = $('form-comite'), c = (spData && spData.comite) || {};
-    f.hidden = !f.hidden;
-    if (!f.hidden) {
-      $('cm-nom').value = c.nom || ''; $('cm-adresse').value = c.adresse || ''; $('cm-identifiant').value = c.identifiant || '';
-      $('cm-email').value = c.email || ''; $('cm-titulaire').value = c.titulaire || ''; $('cm-iban').value = ibanLisible(c.iban); $('cm-bic').value = c.bic || '';
-      message($('erreur-cm'), ''); $('cm-nom').focus();
-    }
-  });
-  $('form-comite').addEventListener('submit', async (e) => {
-    e.preventDefault();
-    const d = { nom: $('cm-nom').value.trim(), adresse: $('cm-adresse').value.trim(), identifiant: $('cm-identifiant').value.trim(),
-                email: $('cm-email').value.trim(), titulaire: $('cm-titulaire').value.trim(), iban: $('cm-iban').value.trim(), bic: $('cm-bic').value.trim() };
-    $('cm-enregistrer').disabled = true;
-    try {
-      spData.comite = await serveur('enregistrerComite', lireJeton(), d);
-      $('form-comite').hidden = true; dessinerRib(spData);
-    } catch (err) { if (!sessionPerdue(err)) message($('erreur-cm'), texteErreur(err)); }
-    finally { $('cm-enregistrer').disabled = false; }
-  });
+  $('sp-rib-modifier').addEventListener('click', () => ouvrirComite((spData && spData.comite) || {}, 'vue-sponsors'));
 
   function carteValiderSponsor(x) {
     const c = el('article', 'tache');
@@ -2800,7 +2935,7 @@
     });
     bas.append(ok, non, motif);
     c.appendChild(bas);
-    if (spData.droits.facture) {
+    if (spData.droits.facture && x.soutien !== 'Don') {
       const f = el('button', 'lien-noms', x.facture ? 'Facture ' + x.factureNum + ' faite · ouvrir la fiche' : 'Faire la facture'); f.type = 'button';
       f.addEventListener('click', () => ouvrirSponsor(x));
       c.appendChild(f);
@@ -2813,7 +2948,10 @@
     c.append(el('b', '', x.entreprise),
       el('small', '', euros(x.montantRecu) + ' · ' + x.mode + ' · validé le ' + x.dateValidation + ' · suivi par ' + x.suiviPar));
     if (x.contact || x.email) c.appendChild(el('small', '', [x.contact, x.email].filter(Boolean).join(' · ')));
-    const b = el('button', 'valider', 'Déposer le CERFA'); b.type = 'button';
+    const f = el('button', 'valider', x.soutien === 'Don' ? 'Remplir le CERFA' : 'Préciser : facture ou CERFA'); f.type = 'button';
+    f.addEventListener('click', () => x.soutien === 'Don' ? cerfaPourSponsor(x, f) : ouvrirSponsor(x));
+    c.appendChild(f);
+    const b = el('button', 'lien-noms', 'Déposer un CERFA déjà fait'); b.type = 'button';
     b.addEventListener('click', () => { spCerfaPour = { sponsor: x, bouton: b }; $('sp-fichier-cerfa').value = ''; $('sp-fichier-cerfa').click(); });
     c.appendChild(b);
     return c;
@@ -2835,7 +2973,7 @@
       await serveur('deposerCerfa', lireJeton(), sponsor.id, fichier);
       chargerSponsors();
     } catch (err) {
-      bouton.disabled = false; bouton.textContent = 'Déposer le CERFA';
+      bouton.disabled = false; bouton.textContent = 'Déposer un CERFA déjà fait';
       if (!sessionPerdue(err)) message($('erreur-sp'), texteErreur(err));
     }
   });
@@ -2875,15 +3013,17 @@
     dessinerPuces($('spf-statuts'), LIBRES_SP, () => spChoixStatut, v => spChoixStatut = v, 'Choisir le statut…');
     $('spf-statuts')._choisir(x && statutLibre ? x.statut : 'À contacter');
 
+    $('spf-soutien').value = (x && x.soutien) || '';
     const lectureSeule = x && !x.peutModifier;
+    $('spf-soutien').disabled = !!lectureSeule || !!(x && (x.facture || x.cerfa));
     ['spf-entreprise', 'spf-contact', 'spf-tel', 'spf-email', 'spf-montant', 'spf-notes'].forEach(id => $(id).disabled = !!lectureSeule);
     $('spf-enregistrer').hidden = !!lectureSeule;
 
     // Avancement
     const et = $('spf-etapes'); et.innerHTML = '';
     const pos = x ? ETAPES_SP.indexOf(x.statut) : 0;
-    [['Contact', 1], ['Accord', 2], ['Paiement', 3], ['Validé', 4], ['CERFA', 5]].forEach(([t, i]) => {
-      const s = el('span', pos >= i || (i === 1 && pos >= 0) ? 'fait' : '', t);
+    [['Contact', 1], ['Accord', 2], ['Paiement', 3], ['Validé', 4], x && x.soutien === 'Sponsoring' ? ['Facture', 5] : ['CERFA', 5]].forEach(([t, i]) => {
+      const s = el('span', pos >= i || (t === 'Facture' && x.facture) || (i === 1 && pos >= 0) ? 'fait' : '', t);
       et.appendChild(s);
     });
     et.hidden = !x || x.statut === 'Pas intéressé';
@@ -2958,7 +3098,7 @@
         '. Remets-le à la trésorière : elle le validera dans l’appli.'));
     } else if (x.statut === 'Paiement validé') {
       box.appendChild(el('h3', '', 'Paiement validé'));
-      box.appendChild(el('p', '', 'Validé par ' + x.validePar + ' le ' + x.dateValidation + '. La secrétaire va déposer le CERFA.'));
+      box.appendChild(el('p', '', 'Validé par ' + x.validePar + ' le ' + x.dateValidation + '.' + (x.soutien === 'Don' ? ' La secrétaire va faire le CERFA.' : '')));
     } else if (x.statut === 'CERFA disponible') {
       box.appendChild(el('h3', '', 'CERFA disponible'));
       box.appendChild(el('p', '', 'Déposé le ' + x.dateCerfa + '. Tu peux l’ouvrir et l’envoyer au sponsor.'));
@@ -2967,14 +3107,43 @@
         b.disabled = true;
         try {
           const r = await serveur('voirCerfa', lireJeton(), x.id);
-          window.open(r.url, '_blank', 'noopener');
+          if (r.base64) telechargerPdf(r); else window.open(r.url, '_blank', 'noopener');
         } catch (e2) { if (!sessionPerdue(e2)) message($('erreur-spf'), texteErreur(e2)); }
         finally { b.disabled = false; }
       });
       box.appendChild(b);
     }
     zone.appendChild(box);
-    if (['Paiement récupéré', 'Paiement validé', 'CERFA disponible'].includes(x.statut)) zone.appendChild(blocFacture(x));
+    if (['Paiement récupéré', 'Paiement validé', 'CERFA disponible'].includes(x.statut)) {
+      if (x.soutien === 'Don' && !x.facture) { if (!x.cerfa) zone.appendChild(blocDon(x)); }
+      else if (!x.soutien && !x.facture && !x.cerfa) zone.appendChild(blocPreciser(x));
+      else if (x.soutien !== 'Don' || x.facture) zone.appendChild(blocFacture(x));
+    }
+  }
+
+  /** Facture ou CERFA : jamais les deux pour le même versement, donc on demande d'abord. */
+  function blocPreciser(x) {
+    const box = el('section', 'encadre'); box.append(el('h3', '', 'Facture ou CERFA ?'), el('p', '', 'A-t-il de la publicité en échange (banderole, logo sur l’affiche…) ?'));
+    if (!x.peutModifier) return box;
+    const err = el('div', 'message erreur'); err.setAttribute('role', 'alert'); err.hidden = true;
+    const g = el('div', 'deux-col');
+    [['Sponsoring', 'Oui : facture'], ['Don', 'Non : CERFA']].forEach(([v, t]) => { const b = el('button', 'secondaire', t); b.type = 'button';
+      b.addEventListener('click', async () => {
+        [...g.children].forEach(y => { y.disabled = true; });
+        try {
+          await serveur('enregistrerSponsor', lireJeton(), { id: x.id, entreprise: x.entreprise, contact: x.contact, tel: x.tel, email: x.email, notes: x.notes,
+            montantPrevu: x.montantPrevu == null ? '' : String(x.montantPrevu), attribueA: '', statut: x.statut, soutien: v });
+          await chargerSponsors(); ouvrirSponsor(spData.sponsors.find(y => y.id === x.id));
+        } catch (e) { [...g.children].forEach(y => { y.disabled = false; }); if (!sessionPerdue(e)) message(err, texteErreur(e)); }
+      }); g.appendChild(b); });
+    box.append(g, err); return box;
+  }
+  function blocDon(x) {
+    const box = el('section', 'encadre'); box.appendChild(el('h3', '', 'CERFA'));
+    if (x.statut !== 'Paiement validé') box.appendChild(el('p', '', 'Il se remplit dès que la trésorière a validé le paiement.'));
+    else if (spData.droits.cerfa) { const b = el('button', 'bouton', 'Remplir le CERFA'); b.type = 'button'; b.addEventListener('click', () => cerfaPourSponsor(x, b)); box.appendChild(b); }
+    else box.appendChild(el('p', '', 'La secrétaire prépare le CERFA. Tu recevras une notification.'));
+    return box;
   }
 
   /** Facture du sponsor (après paiement) : la trésorière la crée et l'envoie ; le membre et le bureau la téléchargent. */
@@ -3055,6 +3224,7 @@
       attribueA: $('spf-suivi').disabled ? '' : $('spf-suivi').value,
       montantPrevu: $('spf-montant').value.trim(),
       statut: spChoixStatut,
+      soutien: $('spf-soutien').value,
       notes: $('spf-notes').value.trim()
     };
     const manque = [];
@@ -3072,6 +3242,389 @@
     } finally {
       $('spf-enregistrer').disabled = false;
     }
+  });
+
+  // ---------- Facturier ----------
+  let fcData = null, fcCourante = null, fcCle = '', comiteRetour = 'vue-facturier';
+  async function chargerFacturier() {
+    message($('erreur-fc'), '');
+    if (fcData) dessinerFacturier();
+    try { fcData = await serveur('facturier', lireJeton()); dessinerFacturier(); }
+    catch (err) { if (!sessionPerdue(err)) { message($('erreur-fc'), texteErreur(err)); if (!fcData) $('fc-liste').innerHTML = ''; } }
+  }
+  function dessinerFacturier() {
+    const d = fcData, z = $('fc-manque');
+    $('fc-nouvelle').hidden = !d.droits.creer || d.manque.length > 0;
+    $('fc-infos').hidden = !d.droits.regler || d.manque.length > 0;
+    z.hidden = !d.manque.length; z.innerHTML = '';
+    if (d.manque.length) {
+      z.append(el('h2', '', 'Avant ta première facture'), el('p', '', 'Il manque ' + d.manque.join(', ') + '.'));
+      if (d.droits.regler) { const b = el('button', 'bouton', 'Remplir mes informations'); b.type = 'button'; b.addEventListener('click', () => ouvrirComite(d.comite, 'vue-facturier')); z.appendChild(b); }
+      else z.appendChild(el('p', 'aide', 'La trésorière ou le président doit les remplir.'));
+    }
+    const payer = d.factures.filter(f => f.type === 'Facture' && f.statut === 'À payer'), reste = d.factures.filter(f => !payer.includes(f));
+    $('fc-bloc-payer').hidden = !payer.length;
+    $('fc-payer').innerHTML = ''; payer.forEach(f => $('fc-payer').appendChild(ligneFc(f)));
+    const l = $('fc-liste'); l.innerHTML = '';
+    l.previousElementSibling.textContent = payer.length ? 'Les autres factures' : 'Toutes les factures';
+    if (!reste.length) l.appendChild(el('p', 'vide', payer.length ? 'Aucune autre facture.' : 'Aucune facture pour l’instant.'));
+    reste.forEach(f => l.appendChild(ligneFc(f)));
+  }
+  function ligneFc(f) {
+    const c = el(f.type === 'Sponsor' ? 'div' : 'button', 'sp-carte');
+    const l1 = el('div', 'l1'), l2 = el('div', 'l1');
+    l1.append(el('b', '', f.client), el('span', 'm', f.total == null ? '' : euros(f.total)));
+    l2.append(el('small', '', f.num + (f.type === 'Sponsor' ? ', facture sponsor' : f.type === 'Avoir' ? ', avoir' : '') + ' du ' + f.date),
+      el('small', f.enRetard ? 'retard' : '', f.enRetard ? 'En retard' : f.statut === 'À payer' ? 'Avant le ' + f.echeance : f.type === 'Avoir' ? '' : f.statut));
+    c.append(l1, l2);
+    if (f.type !== 'Sponsor') { c.type = 'button'; c.addEventListener('click', () => ouvrirFc(f)); }
+    return c;
+  }
+
+  // Une facture : PDF, e-mail, paiement, annulation
+  $('fd-retour').addEventListener('click', () => { montrer('vue-facturier'); chargerFacturier(); });
+  async function rafraichirFc(num) {
+    fcData = await serveur('facturier', lireJeton());
+    dessinerFacturier();
+    const f = fcData.factures.find(x => x.num === num);
+    if (f && !$('vue-fc').hidden) ouvrirFc(f);
+  }
+  function ouvrirFc(f) {
+    fcCourante = f;
+    const d = fcData, z = $('fd-corps'), avoir = f.type === 'Avoir'; z.innerHTML = '';
+    $('fd-num').textContent = (avoir ? 'Avoir ' : 'Facture ') + f.num;
+    const err = el('div', 'message erreur'); err.setAttribute('role', 'alert'); err.hidden = true;
+    const etat = avoir ? 'Annule la facture ' + f.liee : f.statut === 'Payée' ? 'Payée le ' + f.payeeLe + ' (' + f.mode.toLowerCase() + ')'
+      : f.statut === 'Annulée' ? 'Annulée par l’avoir ' + f.liee : f.enRetard ? 'En retard depuis le ' + f.echeance : 'À payer avant le ' + f.echeance;
+    const tete = el('div'); tete.append(el('div', 'fc-total', euros(f.total)), el('div', f.enRetard ? 'retard' : '', etat));
+    const cl = el('div', 'sp-contact'); cl.append(el('b', '', f.client));
+    String(f.detailClient.adresse || '').split('\n').filter(Boolean).forEach(t => cl.appendChild(el('p', '', t)));
+    if (f.fete) cl.appendChild(el('p', 'vide', 'Fête : ' + f.fete));
+    cl.appendChild(el('p', 'vide', 'Créée le ' + f.date + ' par ' + f.creeePar + (f.envoyeeLe ? ', envoyée par e-mail le ' + f.envoyeeLe : '')));
+    const li = el('div');
+    f.lignes.forEach(l => { const r = el('div', 'fc-lig'); r.append(el('span', '', l.libelle + (l.qte !== 1 ? ' (' + String(l.qte).replace('.', ',') + ' × ' + euros(l.pu) + ')' : '')), el('span', '', euros(l.total))); li.appendChild(r); });
+    z.append(tete, cl, li);
+    // Un bouton qui lance une action, affiche l'attente et l'erreur éventuelle
+    const action = (cls, texte, attente, f2) => { const b = el('button', cls, texte); b.type = 'button';
+      b.addEventListener('click', async () => { const t = b.textContent; b.disabled = true; b.textContent = attente; message(err, '');
+        try { await f2(); } catch (e) { if (!sessionPerdue(e)) message(err, texteErreur(e)); }
+        b.disabled = false; b.textContent = t; }); return b; };
+    z.appendChild(action('bouton', 'Télécharger le PDF', 'Préparation…', async () => {
+      const r = await serveur('voirFactureClient', lireJeton(), f.num);
+      telechargerPdf(r);
+    }));
+    if (d.droits.creer && f.detailClient.email) z.appendChild(action('secondaire', (f.envoyeeLe ? 'Renvoyer à ' : 'Envoyer à ') + f.detailClient.email, 'Envoi…', async () => {
+      await serveur('envoyerFactureClient', lireJeton(), f.num); await rafraichirFc(f.num);
+    }));
+    z.appendChild(err);
+    if (f.type === 'Facture' && f.statut === 'À payer') {
+      if (d.droits.encaisser) {
+        const box = el('section', 'encadre'); box.appendChild(el('h3', '', 'Le client a payé'));
+        const g = el('div', 'deux-col'), dt = el('input', 'saisie petite'), mode = el('select', 'saisie petite'), cat = el('select', 'saisie petite'), chq = el('input', 'saisie petite');
+        dt.type = 'date'; dt.value = aujourdhui(); dt.setAttribute('aria-label', 'Date du paiement');
+        mode.setAttribute('aria-label', 'Mode de paiement'); mode.appendChild(new Option('Payé comment ?', '')); MODES_DEPENSE.forEach(m => mode.appendChild(new Option(m, m)));
+        cat.setAttribute('aria-label', 'Catégorie d’entrée'); cat.appendChild(new Option('Catégorie dans le bilan…', '')); d.entrees.forEach(m => cat.appendChild(new Option(m, m)));
+        if (d.entrees.includes(souvenir('cat-facturier'))) cat.value = souvenir('cat-facturier');
+        chq.placeholder = 'N° de chèque (facultatif)'; chq.maxLength = 40; chq.setAttribute('aria-label', 'Numéro de chèque'); chq.hidden = true;
+        mode.addEventListener('change', () => { chq.hidden = mode.value !== 'Chèque'; });
+        g.append(dt, mode);
+        box.append(g, chq, cat, action('bouton', 'Marquer comme payée', 'Enregistrement…', async () => {
+          if (!mode.value) throw new Error('Choisis le mode de paiement.');
+          if (!cat.value) throw new Error('Choisis la catégorie dans le bilan.');
+          retenir('cat-facturier', cat.value);
+          await serveur('encaisserFactureClient', lireJeton(), f.num, { date: dt.value, mode: mode.value, categorie: cat.value, numeroCheque: chq.hidden ? '' : chq.value.trim() });
+          rafraichirBilansDiscret(); await rafraichirFc(f.num);
+        }), el('p', 'aide', 'La somme s’ajoute toute seule aux entrées de la trésorerie.'));
+        z.appendChild(box);
+      }
+      if (d.droits.creer) {
+        const r = el('details', 'repli'); r.appendChild(el('summary', '', 'Annuler cette facture'));
+        const c = el('div', 'bloc'), m = el('input', 'saisie petite'); m.maxLength = 150; m.placeholder = 'Motif (ex. : erreur de montant)'; m.setAttribute('aria-label', 'Motif de l’annulation');
+        c.append(el('p', 'aide', 'Une facture émise ne se supprime pas. Un avoir du même montant sera créé pour l’annuler. Tu pourras ensuite en refaire une.'), m,
+          action('secondaire danger-txt', 'Créer l’avoir', 'Création…', async () => {
+            if (!m.value.trim()) throw new Error('Indique le motif.');
+            await serveur('avoirFactureClient', lireJeton(), f.num, m.value.trim()); await rafraichirFc(f.num);
+          }));
+        r.appendChild(c); z.appendChild(r);
+      }
+    }
+    if (f.type === 'Facture' && f.statut === 'Payée' && d.droits.encaisser) {
+      const r = el('details', 'repli'); r.appendChild(el('summary', '', 'Paiement noté par erreur ?'));
+      const c = el('div', 'bloc'); c.append(el('p', 'aide', 'La facture repasse « À payer » et la somme est retirée de la trésorerie.'),
+        action('secondaire danger-txt', 'Retirer le paiement', 'Un instant…', async () => { await serveur('annulerEncaissementClient', lireJeton(), f.num); rafraichirBilansDiscret(); await rafraichirFc(f.num); }));
+      r.appendChild(c); z.appendChild(r);
+    }
+    montrer('vue-fc');
+  }
+
+  // Nouvelle facture : on remplit, on vérifie, puis on crée
+  function ligneNouvelleFc() {
+    const z = $('fn-lignes'), l = el('div', 'fc-ligne');
+    const champ = (cls, ph, lab) => { const i = el('input', 'saisie petite ' + cls); i.placeholder = ph; i.setAttribute('aria-label', lab); i.addEventListener('input', majTotalFc); return i; };
+    const lib = champ('fc-lib', 'Ex. : Location du chapiteau', 'Désignation'); lib.maxLength = 200;
+    const q = champ('fc-qte', 'Quantité', 'Quantité'), pu = champ('fc-pu', 'Prix unitaire', 'Prix unitaire'); q.inputMode = pu.inputMode = 'decimal'; q.value = '1';
+    const x = iconeBouton(ICONE_POUBELLE, 'Enlever cette ligne', 'danger');
+    x.addEventListener('click', () => { if (z.children.length > 1) l.remove(); else { lib.value = ''; pu.value = ''; q.value = '1'; } majTotalFc(); });
+    l.append(lib, q, pu, x); z.appendChild(l); return lib;
+  }
+  const lireLignesFc = () => [...document.querySelectorAll('#fn-lignes .fc-ligne')].map(l => ({ libelle: l.querySelector('.fc-lib').value.trim(), qte: l.querySelector('.fc-qte').value.trim(), pu: l.querySelector('.fc-pu').value.trim() }))
+    .filter(l => l.libelle || l.pu);
+  const totalLigneFc = (l) => Math.round(Math.round(enNombre(l.qte) * 100) / 100 * (Math.round(enNombre(l.pu) * 100) / 100) * 100) / 100;
+  const totalFc = () => lireLignesFc().reduce((t, l) => t + totalLigneFc(l), 0);
+  function majTotalFc() { $('fn-total').textContent = euros(totalFc()); }
+  function majTypeFc() { const t = $('fn-type').value; $('fn-bloc-siren').hidden = t === 'Particulier'; $('fn-aide-type').hidden = t !== 'Collectivité';
+    document.querySelector('label[for="fn-siren"]').textContent = t === 'Entreprise' ? 'SIREN ou SIRET' : 'SIREN ou SIRET (facultatif)'; }
+  $('fn-type').addEventListener('change', majTypeFc);
+  $('fn-plus').addEventListener('click', () => ligneNouvelleFc().focus());
+  $('fn-annuler').addEventListener('click', () => { if (!$('fn-recap').hidden) retourFormFc(); else montrer('vue-facturier'); });
+  function retourFormFc() { $('fn-recap').hidden = true; $('form-fc').hidden = false; window.scrollTo(0, 0); }
+  $('fc-nouvelle').addEventListener('click', () => {
+    const d = fcData; $('form-fc').reset(); message($('erreur-fn'), ''); retourFormFc();
+    fcCle = Date.now().toString(36) + Math.random().toString(36).slice(2);   // évite un doublon si l'envoi part deux fois
+    const r = $('fn-reprendre'); r.innerHTML = ''; r.appendChild(new Option('Nouveau client', ''));
+    d.clients.forEach((c, i) => r.appendChild(new Option(c.nom, i)));
+    $('fn-bloc-client').hidden = !d.clients.length;
+    r.onchange = () => { const c = d.clients[r.value] || {}; $('fn-type').value = c.type || 'Entreprise';
+      [['nom', 'nom'], ['adresse', 'adresse'], ['siren', 'siren'], ['email', 'email']].forEach(([i, k]) => { $('fn-' + i).value = c[k] || ''; }); majTypeFc(); };
+    const f = $('fn-fete'); f.innerHTML = ''; f.appendChild(new Option('Aucune', '')); d.fetes.forEach(x => f.appendChild(new Option(x, x)));
+    $('fn-lignes').innerHTML = ''; ligneNouvelleFc(); majTotalFc(); majTypeFc();
+    $('fn-date').value = aujourdhui(); $('fn-delai').value = String(d.comite.delai == null ? 30 : d.comite.delai);
+    if (!$('fn-delai').value) $('fn-delai').value = '30';
+    montrer('vue-fc-creer');
+  });
+  $('form-fc').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const type = $('fn-type').value, lignes = lireLignesFc(), siren = $('fn-siren').value.replace(/\s/g, ''), manque = [];
+    const client = { type, nom: $('fn-nom').value.trim(), adresse: $('fn-adresse').value.trim(), email: $('fn-email').value.trim(), siren: type === 'Particulier' ? '' : siren };
+    if (!client.nom) manque.push('le nom du client');
+    if (!client.adresse) manque.push('son adresse');
+    if (type === 'Entreprise' && !siren) manque.push('son SIREN');
+    if (!lignes.length) manque.push('ce que tu factures');
+    lignes.forEach((l, i) => { if (!l.libelle) manque.push('la désignation de la ligne ' + (i + 1)); if (!(totalLigneFc(l) > 0)) manque.push('la quantité ou le prix de la ligne ' + (i + 1)); });
+    if (!$('fn-date').value) manque.push('la date');
+    if (manque.length) return message($('erreur-fn'), 'Il manque ' + manque.join(', ') + '.');
+    if (client.siren && !/^(\d{9}|\d{14})$/.test(client.siren)) return message($('erreur-fn'), 'Le SIREN fait 9 chiffres, le SIRET 14 chiffres.');
+    message($('erreur-fn'), '');
+    const d = { cle: fcCle, client, lignes, objet: $('fn-objet').value.trim(), nature: $('fn-nature').value, datePrestation: $('fn-date').value, delai: Number($('fn-delai').value),
+      bon: $('fn-bon').value.trim(), livraison: $('fn-livraison').value.trim(), fete: $('fn-fete').value, envoyer: false };
+    const z = $('fn-recap'); z.innerHTML = '';
+    z.append(el('h2', '', 'Tout est bon ?'), el('div', '', client.nom));
+    lignes.forEach(l => { const r = el('div', 'l1'); r.append(el('span', '', l.libelle), el('span', '', euros(totalLigneFc(l)))); z.appendChild(r); });
+    z.append(el('div', 'fc-total', euros(totalFc())), el('p', 'aide', 'Une fois créée, la facture reçoit son numéro et ne peut plus être modifiée.'));
+    const cb = el('input'); cb.type = 'checkbox'; cb.checked = !!client.email;
+    if (client.email) { const lab = el('label', 'interrupteur'); lab.append(cb, el('span', '', 'L’envoyer par e-mail à ' + client.email)); z.appendChild(lab); }
+    const err = el('div', 'message erreur'); err.setAttribute('role', 'alert'); err.hidden = true;
+    const act = el('div', 'actions'), non = el('button', 'secondaire', 'Corriger'), oui = el('button', 'bouton', 'Créer la facture'); non.type = oui.type = 'button';
+    non.addEventListener('click', retourFormFc);
+    oui.addEventListener('click', async () => {
+      oui.disabled = non.disabled = true; oui.textContent = 'Création…'; message(err, '');
+      try {
+        const r = await serveur('creerFactureClient', lireJeton(), Object.assign(d, { envoyer: !!client.email && cb.checked }));
+        try { fcData = await serveur('facturier', lireJeton()); } catch (e2) { /* la facture existe : la liste se rechargera */ }
+        dessinerFacturier();
+        const f = fcData.factures.find(x => x.num === r.num);
+        if (f) ouvrirFc(f); else { montrer('vue-facturier'); chargerFacturier(); }
+        if (r.erreurEmail) { const p = el('div', 'message erreur', 'La facture ' + r.num + ' est créée, mais l’e-mail n’est pas parti : ' + r.erreurEmail); $('fd-corps').prepend(p); }
+      } catch (e2) { oui.disabled = non.disabled = false; oui.textContent = 'Créer la facture'; if (!sessionPerdue(e2)) message(err, texteErreur(e2)); }
+    });
+    act.append(non, oui); z.append(err, act);
+    $('form-fc').hidden = true; z.hidden = false; window.scrollTo(0, 0);
+  });
+
+  // Mes informations : remplies une fois, reprises sur chaque facture
+  function ouvrirComite(c, retour) {
+    comiteRetour = retour; message($('erreur-cm'), '');
+    ['nom', 'adresse', 'siret', 'rna', 'tel', 'email', 'titulaire', 'bic', 'moyens', 'penalites', 'objetAsso', 'refRecu', 'signataire', 'qualite'].forEach(k => { $('cm-' + k).value = c[k] || ''; });
+    const kt = $('cm-categorie'), kv = c.categorieRecu || '', ko = [...kt.options].some(o => o.value === kv && kv !== 'autre');
+    kt.value = ko ? kv : 'autre'; $('cm-categorie-autre').value = ko ? '' : kv; $('cm-categorie-autre').hidden = ko; majSignature(c.signature);
+    $('cm-iban').value = ibanLisible(c.iban);
+    $('cm-delai').value = String(c.delai == null ? 30 : c.delai); if (!$('cm-delai').value) $('cm-delai').value = '30';
+    const t = $('cm-tva'), m = c.mentionTva || '', connue = [...t.options].some(o => o.value === m && m !== 'autre');
+    t.value = connue ? m : 'autre'; $('cm-tva-autre').value = connue ? '' : m; $('cm-tva-autre').hidden = connue;
+    figerOrganisme(c);
+    montrer('vue-comite');
+  }
+  // Partie « Organisme bénéficiaire » : verrouillée dès qu'elle est complète
+  let corrigerOrganisme = false;
+  function figerOrganisme(c) {
+    corrigerOrganisme = false;
+    const z = $('cm-fige'); z.innerHTML = ''; z.hidden = !c.verrou; $('cm-organisme').hidden = !!c.verrou;
+    if (!c.verrou) return;
+    const infos = el('div', 'sp-contact'); infos.appendChild(el('b', '', c.nom));
+    [String(c.adresse).replace(/\n/g, ', '), [c.siret && 'SIRET ' + c.siret, c.rna && 'RNA ' + c.rna].filter(Boolean).join(', '), c.objetAsso, c.categorieRecu].filter(Boolean).forEach(t => infos.appendChild(el('p', '', t)));
+    const b = el('button', 'lien-noms', 'Corriger une erreur'); b.type = 'button';
+    b.addEventListener('click', () => {
+      if (!b.dataset.ok) { b.dataset.ok = '1'; b.textContent = 'Confirmer : déverrouiller cette partie'; return; }
+      corrigerOrganisme = true; z.hidden = true; $('cm-organisme').hidden = false; $('cm-nom').focus();
+    });
+    z.append(infos, el('p', 'aide', 'Verrouillé. Ces informations sont reprises telles quelles sur chaque CERFA et chaque facture.'), b);
+  }
+  $('cm-tva').addEventListener('change', () => { $('cm-tva-autre').hidden = $('cm-tva').value !== 'autre'; });
+  $('cm-categorie').addEventListener('change', () => { $('cm-categorie-autre').hidden = $('cm-categorie').value !== 'autre'; });
+  function majSignature(oui) {
+    $('cm-sig-etat').textContent = oui ? 'Signature enregistrée : elle est imprimée sur chaque CERFA.' : 'Signe sur une feuille blanche et prends-la en photo de près. Sans elle, il faudra imprimer et signer chaque CERFA.';
+    $('cm-sig-choisir').textContent = oui ? 'Changer la signature' : 'Ajouter une photo de la signature'; $('cm-sig-retirer').hidden = !oui;
+  }
+  $('cm-sig-choisir').addEventListener('click', () => { $('cm-sig-fichier').value = ''; $('cm-sig-fichier').click(); });
+  async function envoyerSignature(image) {
+    $('cm-sig-choisir').disabled = true; message($('erreur-cm'), '');
+    try { const c = await serveur('enregistrerSignature', lireJeton(), image); majSignature(c.signature); if (rfData) rfData.comite.signature = c.signature; if (fcData) fcData.comite.signature = c.signature; }
+    catch (e) { if (!sessionPerdue(e)) message($('erreur-cm'), texteErreur(e)); }
+    $('cm-sig-choisir').disabled = false;
+  }
+  $('cm-sig-fichier').addEventListener('change', async () => {
+    const f = $('cm-sig-fichier').files[0]; if (!f) return;
+    try { envoyerSignature({ type: 'image/jpeg', base64: (await compresser(f, 600)).base64 }); } catch (e) { message($('erreur-cm'), texteErreur(e)); }
+  });
+  $('cm-sig-retirer').addEventListener('click', () => envoyerSignature(null));
+  $('fc-infos').addEventListener('click', () => ouvrirComite(fcData.comite, 'vue-facturier'));
+  $('cm-annuler').addEventListener('click', () => montrer(comiteRetour));
+  $('form-comite').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const d = {}; ['nom', 'adresse', 'siret', 'rna', 'tel', 'email', 'titulaire', 'iban', 'bic', 'moyens', 'penalites', 'objetAsso', 'refRecu', 'signataire', 'qualite'].forEach(k => { d[k] = $('cm-' + k).value.trim(); });
+    d.corrigerOrganisme = corrigerOrganisme;
+    d.categorieRecu = $('cm-categorie').value === 'autre' ? $('cm-categorie-autre').value.trim() : $('cm-categorie').value;
+    d.delai = Number($('cm-delai').value); d.mentionTva = $('cm-tva').value === 'autre' ? $('cm-tva-autre').value.trim() : $('cm-tva').value;
+    $('cm-enregistrer').disabled = true; message($('erreur-cm'), '');
+    try {
+      const c = await serveur('enregistrerComite', lireJeton(), d);
+      if (spData) { spData.comite = c; if (comiteRetour === 'vue-sponsors') dessinerRib(spData); }
+      montrer(comiteRetour);
+      if (comiteRetour === 'vue-facturier') chargerFacturier();
+      if (comiteRetour === 'vue-recus') chargerRecus();
+    } catch (err) { if (!sessionPerdue(err)) message($('erreur-cm'), texteErreur(err)); }
+    finally { $('cm-enregistrer').disabled = false; }
+  });
+
+  // ---------- CERFA (reçus fiscaux) ----------
+  const telechargerPdf = (r) => telecharger(r.nom, new Blob([Uint8Array.from(atob(r.base64), c => c.charCodeAt(0))], { type: 'application/pdf' }));
+  let rfData = null, rfCle = '', rfSponsor = null, rfRetour = 'vue-recus';
+  async function chargerRecus() {
+    message($('erreur-rf'), '');
+    if (rfData) dessinerRecus();
+    try { rfData = await serveur('recusFiscaux', lireJeton()); dessinerRecus(); }
+    catch (err) { if (!sessionPerdue(err)) { message($('erreur-rf'), texteErreur(err)); if (!rfData) $('rf-liste').innerHTML = ''; } }
+  }
+  function dessinerRecus() {
+    const d = rfData, z = $('rf-manque'), a = d.annees[0];
+    $('rf-nouveau').hidden = !d.droits.creer || d.manque.length > 0;
+    $('rf-infos').hidden = !d.droits.regler || d.manque.length > 0;
+    z.hidden = !d.manque.length; z.innerHTML = '';
+    if (d.manque.length) {
+      z.append(el('h2', '', 'Avant le premier CERFA'), el('p', '', 'Il manque ' + d.manque.join(', ') + '.'));
+      if (d.droits.regler) { const b = el('button', 'bouton', 'Remplir mes informations'); b.type = 'button'; b.addEventListener('click', () => ouvrirComite(d.comite, 'vue-recus')); z.appendChild(b); }
+      else z.appendChild(el('p', 'aide', 'Le président ou la trésorière doit les remplir.'));
+    }
+    $('rf-annee').hidden = !a;
+    if (a) $('rf-annee').textContent = 'Dons de ' + a.annee + ' : ' + a.nb + (a.nb > 1 ? ' CERFA, ' : ' CERFA, ') + euros(a.total) + '. Ces deux chiffres sont à déclarer aux impôts chaque année.';
+    const l = $('rf-liste'); l.innerHTML = '';
+    if (!d.recus.length) l.appendChild(el('p', 'vide', 'Aucun CERFA pour l’instant.'));
+    d.recus.forEach(r => {
+      const c = el('button', 'sp-carte'); c.type = 'button';
+      const l1 = el('div', 'l1'), l2 = el('div', 'l1');
+      l1.append(el('b', '', r.nom), el('span', 'm', euros(r.montant)));
+      l2.append(el('small', '', r.num + ' du ' + r.date), el('small', r.statut === 'Annulé' ? 'retard' : '', r.statut === 'Annulé' ? 'Annulé' : r.envoyeLe ? 'Envoyé' : 'Pas envoyé'));
+      c.append(l1, l2); c.addEventListener('click', () => ouvrirRecu(r)); l.appendChild(c);
+    });
+  }
+  $('rf-infos').addEventListener('click', () => ouvrirComite(rfData.comite, 'vue-recus'));
+  $('rd-retour').addEventListener('click', () => { montrer('vue-recus'); chargerRecus(); });
+
+  function ouvrirRecu(r) {
+    const z = $('rd-corps'); z.innerHTML = ''; $('rd-num').textContent = 'CERFA ' + r.num;
+    const err = el('div', 'message erreur'); err.setAttribute('role', 'alert'); err.hidden = true;
+    const t = el('div'); t.append(el('div', 'fc-total', euros(r.montant)), el('div', r.statut === 'Annulé' ? 'retard' : '', r.statut === 'Annulé' ? 'Annulé' : r.nature + ' du ' + r.dateDon + (r.mode ? ' (' + r.mode.toLowerCase() + ')' : '')));
+    const k = el('div', 'sp-contact'); k.appendChild(el('b', '', r.nom));
+    String(r.donateur.adresse || '').split('\n').filter(Boolean).forEach(x => k.appendChild(el('p', '', x)));
+    if (r.description) k.appendChild(el('p', '', r.description));
+    k.appendChild(el('p', 'vide', 'Fait le ' + r.date + ' par ' + r.creePar + (r.envoyeLe ? ', envoyé par e-mail le ' + r.envoyeLe : '')));
+    const action = (cls, texte, attente, f) => { const b = el('button', cls, texte); b.type = 'button';
+      b.addEventListener('click', async () => { b.disabled = true; b.textContent = attente; message(err, '');
+        try { await f(b); } catch (e) { if (!sessionPerdue(e)) message(err, texteErreur(e)); }
+        b.disabled = false; b.textContent = texte; }); return b; };
+    const refaire = async () => { rfData = await serveur('recusFiscaux', lireJeton()); dessinerRecus(); const y = rfData.recus.find(x => x.num === r.num); if (y && !$('vue-recu').hidden) ouvrirRecu(y); };
+    z.append(t, k);
+    const ok = r.statut === 'Valable';
+    if (ok && rfData.droits.creer && r.donateur.email) z.appendChild(action('bouton', (r.envoyeLe ? 'Renvoyer à ' : 'Envoyer à ') + r.donateur.email, 'Envoi…', async () => { await serveur('envoyerRecu', lireJeton(), r.num); await refaire(); }));
+    z.append(action('secondaire', 'Télécharger le PDF', 'Préparation…', async () => telechargerPdf(await serveur('voirRecu', lireJeton(), r.num))), err);
+    if (ok && !rfData.comite.signature) z.appendChild(el('p', 'aide', 'Aucune signature n’est enregistrée : imprime ce CERFA et signe-le avant de le donner.'));
+    if (ok && rfData.droits.creer) {
+      const d = el('details', 'repli'); d.appendChild(el('summary', '', 'Annuler ce CERFA'));
+      const c = el('div', 'bloc'); c.append(el('p', 'aide', 'Il reste dans la liste, marqué « Annulé ». Préviens le donateur s’il l’a déjà reçu.'),
+        action('secondaire danger-txt', 'Annuler le CERFA', 'Un instant…', async () => { await serveur('annulerRecu', lireJeton(), r.num); await refaire(); }));
+      d.appendChild(c); z.appendChild(d);
+    }
+    montrer('vue-recu');
+  }
+
+  function majTypeRf() {
+    const pro = $('rn-type').value === 'Entreprise', benevole = $('rn-nature').options[2];
+    $('rn-pro').hidden = !pro; $('rn-lbl-nom').textContent = pro ? 'Nom de l’entreprise' : 'Nom';
+    $('rn-bloc-prenoms').hidden = pro; $('rn-desc').maxLength = pro ? 500 : 120;
+    $('rn-modele').textContent = pro ? 'Reçu avec les mentions du Cerfa 16216.' : 'Formulaire officiel Cerfa 11580.';
+    benevole.hidden = benevole.disabled = pro; if (pro && $('rn-nature').value === benevole.value) $('rn-nature').selectedIndex = 0;
+    const argent = $('rn-nature').selectedIndex === 0; $('rn-bloc-mode').hidden = !argent; $('rn-bloc-desc').hidden = argent;
+  }
+  $('rn-type').addEventListener('change', majTypeRf); $('rn-nature').addEventListener('change', majTypeRf);
+  const retourFormRf = () => { $('rn-recap').hidden = true; $('form-rf').hidden = false; window.scrollTo(0, 0); };
+  $('rn-annuler').addEventListener('click', () => { if (!$('rn-recap').hidden) retourFormRf(); else montrer(rfRetour); });
+  $('rf-nouveau').addEventListener('click', () => ouvrirFormRf(null, 'vue-recus'));
+
+  /** Depuis un sponsor : montant, date et mode sont repris du paiement validé. */
+  async function cerfaPourSponsor(x, bouton) {
+    const t = bouton.textContent; bouton.disabled = true; bouton.textContent = 'Un instant…';
+    try {
+      rfData = await serveur('recusFiscaux', lireJeton());
+      if (rfData.manque.length) { montrer('vue-recus'); dessinerRecus(); } else ouvrirFormRf(x, 'vue-sponsors');
+    } catch (e) { if (!sessionPerdue(e)) message($('vue-sponsor').hidden ? $('erreur-sp') : $('erreur-spf'), texteErreur(e)); }
+    bouton.disabled = false; bouton.textContent = t;
+  }
+  function remplirDonateur(d) { ['nom', 'prenoms', 'forme', 'siren', 'adresse', 'email'].forEach(k => { $('rn-' + k).value = d[k] || ''; }); if (d.type) $('rn-type').value = d.type; majTypeRf(); }
+  function ouvrirFormRf(x, retour) {
+    rfSponsor = x; rfRetour = retour; rfCle = Date.now().toString(36) + Math.random().toString(36).slice(2);
+    $('form-rf').reset(); message($('erreur-rn'), ''); retourFormRf(); $('rn-date').value = aujourdhui(); $('rn-numero').value = rfData.prochain || '';
+    const z = $('rn-sponsor'); z.hidden = !x; z.innerHTML = ''; $('rn-don').hidden = !!x;
+    if (x) z.append(el('div', 'fc-total', euros(x.montantRecu)), el('div', '', x.mode + ' du ' + x.dateRecu + ', validé par la trésorière'));
+    const s = $('rn-reprendre'), l = rfData.donateurs; s.innerHTML = ''; s.appendChild(new Option('Nouveau donateur', '')); l.forEach((d, i) => s.appendChild(new Option([d.prenoms, d.nom].filter(Boolean).join(' '), i)));
+    $('rn-bloc-reprendre').hidden = !!x || !l.length; s.onchange = () => remplirDonateur(l[s.value] || { type: 'Particulier' });
+    const connu = x && l.find(d => d.nom.toLowerCase() === x.entreprise.toLowerCase());
+    remplirDonateur(x ? Object.assign({ type: 'Entreprise', nom: x.entreprise }, connu, { email: x.email || (connu && connu.email) || '' }) : { type: 'Particulier' });
+    montrer('vue-recu-creer');
+  }
+  $('form-rf').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const v = (i) => $('rn-' + i).value.trim(), type = v('type'), pro = type === 'Entreprise', argent = $('rn-nature').selectedIndex === 0, manque = [];
+    const donateur = { nom: v('nom'), prenoms: pro ? '' : v('prenoms'), adresse: v('adresse'), email: v('email'), siren: pro ? v('siren').replace(/\s/g, '') : '', forme: pro ? v('forme') : '' };
+    if (!donateur.nom) manque.push('le nom'); if (!pro && !donateur.prenoms) manque.push('le prénom'); if (pro && !donateur.forme) manque.push('la forme juridique'); if (pro && !donateur.siren) manque.push('le SIREN'); if (!donateur.adresse) manque.push('l’adresse');
+    if (!rfSponsor) { if (!(enNombre(v('montant')) > 0)) manque.push('le montant'); if (!v('date')) manque.push('la date du don'); if (argent && !v('mode')) manque.push('le mode de versement'); if (!argent && !v('desc')) manque.push('la description'); }
+    if (manque.length) return message($('erreur-rn'), 'Il manque ' + manque.join(', ') + '.');
+    if (pro && !/^(\d{9}|\d{14})$/.test(donateur.siren)) return message($('erreur-rn'), 'Le SIREN fait 9 chiffres.');
+    const numero = v('numero').replace(/\s+/g, ' ');
+    if (numero && !/^[A-Za-z0-9][A-Za-z0-9 .\/_-]*$/.test(numero)) return message($('erreur-rn'), 'Numéro d’ordre : lettres sans accent, chiffres, tiret, point ou barre.');
+    if (rfData.recus.some(r => r.num.toLowerCase() === numero.toLowerCase())) return message($('erreur-rn'), 'Le numéro ' + numero + ' est déjà utilisé.');
+    if (!$('rn-recu').checked) return message($('erreur-rn'), 'Coche la case pour confirmer que c’est bien un don reçu.');
+    message($('erreur-rn'), '');
+    const montant = rfSponsor ? rfSponsor.montantRecu : enNombre(v('montant')), signe = rfData.comite.signature;
+    const d = { cle: rfCle, numero: numero === rfData.prochain ? '' : numero, type, donateur, nature: v('nature'), montant: v('montant'), dateDon: v('date'), mode: argent ? v('mode') : '', description: v('desc'), recu: true, sponsorId: rfSponsor ? rfSponsor.id : '' };
+    const z = $('rn-recap'); z.innerHTML = '';
+    z.append(el('h2', '', 'Tout est bon ?'), el('div', '', 'Reçu n° ' + (numero || rfData.prochain)), el('div', '', [donateur.prenoms, donateur.nom].filter(Boolean).join(' ')), el('div', 'aide', donateur.adresse.replace(/\n/g, ', ')), el('div', 'fc-total', euros(montant)));
+    const cb = el('input'); cb.type = 'checkbox'; cb.checked = !!donateur.email && !!signe; cb.disabled = !donateur.email || !signe;
+    const lab = el('label', 'interrupteur'); lab.append(cb, el('span', '', !donateur.email ? 'Pas d’e-mail : tu pourras télécharger le PDF' : !signe ? 'Pas d’envoi direct : aucune signature n’est enregistrée' : 'L’envoyer par e-mail à ' + donateur.email)); z.appendChild(lab);
+    const err = el('div', 'message erreur'); err.setAttribute('role', 'alert'); err.hidden = true;
+    const act = el('div', 'actions'), non = el('button', 'secondaire', 'Corriger'), oui = el('button', 'bouton', cb.checked ? 'Créer et envoyer' : 'Créer le CERFA'); non.type = oui.type = 'button';
+    cb.addEventListener('change', () => { oui.textContent = cb.checked ? 'Créer et envoyer' : 'Créer le CERFA'; });
+    non.addEventListener('click', retourFormRf);
+    oui.addEventListener('click', async () => {
+      const t = oui.textContent; oui.disabled = non.disabled = true; oui.textContent = 'Création…'; message(err, '');
+      try {
+        const r = await serveur('creerRecu', lireJeton(), Object.assign(d, { envoyer: cb.checked }));
+        try { rfData = await serveur('recusFiscaux', lireJeton()); } catch (e2) { /* le CERFA existe : la liste se rechargera */ }
+        dessinerRecus(); const y = rfData.recus.find(q => q.num === r.num);
+        if (y) ouvrirRecu(y); else { montrer('vue-recus'); chargerRecus(); }
+        if (r.erreurEmail) $('rd-corps').prepend(el('div', 'message erreur', 'Le CERFA est créé, mais l’e-mail n’est pas parti : ' + r.erreurEmail));
+      } catch (e2) { oui.disabled = non.disabled = false; oui.textContent = t; if (!sessionPerdue(e2)) message(err, texteErreur(e2)); }
+    });
+    act.append(non, oui); z.append(err, act); $('form-rf').hidden = true; z.hidden = false; window.scrollTo(0, 0);
   });
 
   // ---------- Réglages : catégories et fêtes ----------
